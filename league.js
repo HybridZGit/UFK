@@ -129,7 +129,7 @@
   head:'Both of them fought RAFA. Both of them were winning.',
   a:{cut:'assets/faceoff-hymas.webp',fighter:'Hymas',when:'21 July, 1K bout',up:'4 points up',verdict:'KO',how:'Knocked out in the 9th round',after:'He was in control. Then RAFA put him to sleep. It was a 1K bout, so it doesn’t count on his UCS record. Nobody’s forgotten it.'},
   b:{cut:'assets/faceoff-bbk.webp',fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
-  trailer:'assets/hymas-vs-bbk-trailer.mp4',
+  trailer:'assets/hymas-vs-bbk-trailer-15-0.mp4',
   city:'Las Vegas',
   hero:'assets/hymas-vs-bbk-hero.mp4',heroSmall:'assets/hymas-vs-bbk-hero-small.mp4',side:'assets/hymas-vs-bbk-side.mp4',strip:'assets/hymas-vs-bbk-strip.mp4',
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
