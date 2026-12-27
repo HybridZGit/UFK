@@ -222,6 +222,15 @@
   if(wall._h!==h){wall._h=h;wall.innerHTML=h;}
  }
  const baseWall=window.renderChampionShowcase;if(typeof baseWall==='function')window.renderChampionShowcase=function(){const x=baseWall.apply(this,arguments);try{drawChamps();}catch(e){console.error('Champions:',e);wall.innerHTML='';wall._h='';}return x;};
+ /* the closed-doors fight. When the YouTube video is out, put its link in "video" and the button appears */
+ const CLOSED={a:'Hymas',b:'LeftHookLarry',belt:'UCS World Championship',city:'Las Vegas',wide:'assets/hymas-vs-larry-wide.webp',tall:'assets/hymas-vs-larry-poster.webp',video:''};
+ function closedCard(f){
+  const by=n=>(state.fighters||[]).find(x=>x.name.toLowerCase()===n.toLowerCase()),a=by(CLOSED.a),b=by(CLOSED.b);if(!a||!b||f&&f.id!==a.id&&f.id!==b.id)return '';
+  const last=fights().find(x=>!x.n&&(x.w===a.id&&x.l===b.id||x.w===b.id&&x.l===a.id)),W=last&&fighterById(last.w),L=last&&fighterById(last.l);
+  const story=last?W.name+(/KO/.test(last.m)?' knocked '+L.name+' out':' beat '+L.name)+' last time. Now they run it back with the belt on the line.':'The belt is on the line.';
+  const vid=safeHttps(CLOSED.video)?CLOSED.video:'';
+  return '<section class="cd" aria-label="'+esc(a.name+' versus '+b.name)+', behind closed doors"><picture><source media="(max-width:700px)" srcset="'+CLOSED.tall+'"><img src="'+CLOSED.wide+'" alt="'+esc(a.name+' versus '+b.name)+' fight poster" loading="lazy"></picture><div class="cd-copy"><h2>Behind closed doors</h2><div><p class="cd-what">'+esc(CLOSED.belt)+', '+esc(CLOSED.city)+'</p><p>No crowd. No stream. '+esc(story)+'</p></div>'+(vid?'<a class="cd-yt" href="'+esc(vid)+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>':'<p class="cd-yt">Coming soon to YouTube</p>')+'</div></section>';
+ }
  /* the mega fight inside a fighter's profile */
  function megaCard(f){
   const x=bigFight(),m=x?.ev&&MEGA[x.ev.id];if(!m||![x.b.fighter_a_id,x.b.fighter_b_id].includes(f.id))return '';
@@ -261,7 +270,7 @@
    const shot=[...mine.map(c=>c.showcase_image_url),f.avatar_url].find(safeHttps);q('.lp-photo').innerHTML=shot?'<img src="'+esc(shot)+'" alt="'+esc(f.name)+'">':'<span>'+esc((f.name||'?')[0].toUpperCase())+'</span>';
    const ban=safeHttps(f.banner_url)?f.banner_url:'';q('.lp-bg').style.backgroundImage=ban?'url("'+ban.replace(/["\\]/g,encodeURIComponent)+'")':'';
    const art=mine.map(c=>ucsBeltArt(c.division)).find(Boolean),belt=q('.lp-belt');belt.hidden=!art;if(art){belt.src=art;belt.alt=mine[0].division+' belt';}
-   const mg=megaCard(f);q('.lp-mega').innerHTML=mg;q('.lp-next').hidden=!!mg&&(state.scheduledBouts||[]).filter(b=>b.status==='scheduled'&&(b.fighter_a_id===f.id||b.fighter_b_id===f.id)).length<2;if(mg)tick();
+   const mg=megaCard(f);q('.lp-mega').innerHTML=mg+closedCard(f);q('.lp-next').hidden=!!mg&&(state.scheduledBouts||[]).filter(b=>b.status==='scheduled'&&(b.fighter_a_id===f.id||b.fighter_b_id===f.id)).length<2;if(mg)tick();
    cmp.dataset.lgCompare=f.id;const own=$i('profileBio');own.hidden=!f.fighter_bio?.trim();
    const soc=$i('ucsProfileSocialLinks');soc.classList.add('lp-soc');panel.scrollTop=0;
   };
@@ -294,6 +303,7 @@
  const invite='https://discord.gg/eqdBfCwZSC';
  const stripLink=src=>{const a=el('<a class="lg-strip" href="'+invite+'" target="_blank" rel="noopener noreferrer" aria-label="Hymas versus BBK, Las Vegas, Friday 1 January. Sign up in the UCS Discord"></a>');a.append(clip(src,2));return a;};
  const pageStrip=el('<div id="lgStrip"></div>');document.querySelector('.ucs-footer')?.before(pageStrip);
+ const eventsClosed=el('<div class="lg-closed"></div>');eventsTop.after(eventsClosed);
  function drawClips(m){
   const slot=home.querySelector(':scope>.lg-stripslot'),side=home.querySelector('.lg-side');
   for(const[n,on]of[[slot,m?.strip],[pageStrip,m?.strip]])if(n&&n._s!==(on||'')){n._s=on||'';n.replaceChildren(...(on?[stripLink(on)]:[]));}
@@ -367,8 +377,9 @@
   if(eventsTop.dataset.h!==big){eventsTop.dataset.h=big;eventsTop.innerHTML=big;}
   const bf=bigFight(),dupe=bf?.ev&&document.querySelector('#ucsEventsGrid [data-open-ucs-event="'+CSS.escape(bf.ev.id)+'"]');document.querySelectorAll('.lg-dupe').forEach(n=>n.classList.remove('lg-dupe'));dupe?.closest('article,.ucs-event-card')?.classList.add('lg-dupe');
   /* the big fight is only rebuilt when it changes, so live updates never restart the trailer */
-  if(!home.querySelector('.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-stripslot"></div><div class="lg-split"><div class="lg-rest"></div><aside class="lg-side"></aside></div>';
+  if(!home.querySelector('.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-closed"></div><div class="lg-stripslot"></div><div class="lg-split"><div class="lg-rest"></div><aside class="lg-side"></aside></div>';
   drawClips(bf?.ev&&MEGA[bf.ev.id]);
+  const cd=closedCard();for(const n of[home.querySelector(':scope>.lg-closed'),eventsClosed])if(n&&n._h!==cd){n._h=cd;n.innerHTML=cd;}
   const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv,MEGA[bf.ev.id]);}
   home.querySelector('.lg-rest').innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
   if(!draw.placed&&bf?.ev&&MEGA[bf.ev.id]?.city){draw.placed=true;try{renderEvents();}catch(_){}}
