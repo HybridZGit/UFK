@@ -130,6 +130,7 @@
   a:{cut:'assets/faceoff-hymas.webp',fighter:'Hymas',when:'21 July, 1K bout',up:'4 points up',verdict:'KO',how:'Knocked out in the 9th round',after:'He was in control. Then RAFA put him to sleep. It was a 1K bout, so it doesn’t count on his UCS record. Nobody’s forgotten it.'},
   b:{cut:'assets/faceoff-bbk.webp',fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
   trailer:'assets/hymas-vs-bbk-trailer.mp4',
+  city:'Las Vegas',
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
   zero:'Someone’s 0 has got to go...',
   blood:['There’s bad, bad, bad','Blood'],
@@ -150,6 +151,7 @@
   const row=(k,p,q)=>'<tr><td>'+p+'</td><th scope="row">'+k+'</th><td>'+q+'</td></tr>';
   return '<section class="lg-big lg-mega" aria-label="'+esc('UCS mega fight, '+a.f.name+' versus '+b.f.name)+'"><div class="lg-big-poster"><img class="lg-big-glow" src="'+esc(x.poster)+'" alt="" aria-hidden="true"><img class="lg-big-img" src="'+esc(x.poster)+'" alt="'+esc(a.f.name+' versus '+b.f.name+' fight poster')+'"></div>'
    +'<div class="lg-mega-slab"><div><h2>UCS mega fight</h2><div class="lg-mega-count"><div class="lg-mega-clock" data-lg-clock="'+esc(at)+'" role="timer" aria-label="'+esc('Fight day is '+longDay(at))+'"><span><b></b>days</span><span><b></b>hours</span><span><b></b>mins</span><span><b></b>secs</span></div><p>until '+esc(longDay(at))+'</p></div></div></div>'
+   +(m.city?'<div class="lg-vegas"><i class="lg-bulbs" aria-hidden="true"></i><h2>'+esc(m.city)+'</h2><i class="lg-bulbs" aria-hidden="true"></i></div>':'')
    +'<div class="lg-mega-open"><div><h2>'+esc(head)+'</h2><p class="lg-big-tag">'+esc(tag)+'</p></div><div class="lg-mega-belt"><p>'+esc(m.belt)+'</p><h3>'+esc(x.b.belt?'UCS '+title(x.b.belt)+' Championship':'')+'</h3></div></div>'
    +'<div class="lg-mega-rafa"><h2>'+esc(m.head)+'</h2><div class="lg-mega-sides">'+side(m.a,A,'a')+side(m.b,B,'b')+'</div>'+(m.gone?'<p class="lg-mega-gone">'+esc(m.gone)+'</p>':'')+'</div>'
    /* only shown while both fighters really are undefeated on the site */
@@ -157,7 +159,7 @@
    +(m.vow?'<div class="lg-mega-vow"><div><h2>'+esc(m.vow.head)+'</h2><p class="lg-mega-vow-text">'+esc(m.vow.text)+'</p><dl>'+m.vow.ends.map(e=>'<div><dt>'+esc(e[0])+'</dt><dd>'+esc(e[1])+'</dd></div>').join('')+'</dl></div></div>':'')
    +(m.blood?'<h2 class="lg-mega-blood"><span>'+esc(m.blood[0])+'</span> '+esc(m.blood[1])+'</h2>':'')
    +'<table class="lg-big-tape"><thead><tr><td>'+name(A.f.id)+'</td><th><span class="lg-sr">Compared on</span></th><td>'+name(B.f.id)+'</td></tr></thead><tbody>'+row('Record',esc(rec(A.f)),esc(rec(B.f)))+row('Knockouts',A.ko,B.ko)+row('Win streak',run(A),run(B))+'</tbody></table>'
-   +'<div class="lg-mega-end">'+(closer?'<p class="lg-big-close">'+(cut?'<span>'+esc(closer.slice(0,cut))+'</span> ':'')+esc(closer.slice(cut).trim())+'</p>':'')+'<div class="lg-big-act"><button type="button" class="lg-btn" data-lg-cal="'+esc(at)+'" data-lg-title="'+esc(a.f.name+' vs '+b.f.name)+'">Add to calendar</button><button type="button" class="lg-btn" data-lg-share="'+esc(a.f.name+' vs '+b.f.name)+'">Share the fight</button><button type="button" class="lg-btn" data-lg-compare="'+esc(a.f.id)+'" data-lg-with="'+esc(b.f.id)+'">Head to head</button><a href="#watch" data-lg-go="watch">Where to watch</a></div></div></section>';
+   +'<div class="lg-mega-end">'+(closer?'<p class="lg-big-close">'+(cut?'<span>'+esc(closer.slice(0,cut))+'</span> ':'')+esc(closer.slice(cut).trim())+'</p>':'')+'<div class="lg-big-act"><button type="button" class="lg-btn" data-lg-cal="'+esc(at)+'" data-lg-city="'+esc(m.city||'')+'" data-lg-title="'+esc(a.f.name+' vs '+b.f.name)+'">Add to calendar</button><button type="button" class="lg-btn" data-lg-share="'+esc(a.f.name+' vs '+b.f.name)+'">Share the fight</button><button type="button" class="lg-btn" data-lg-compare="'+esc(a.f.id)+'" data-lg-with="'+esc(b.f.id)+'">Head to head</button><a href="#watch" data-lg-go="watch">Where to watch</a></div></div></section>';
  }
  /* rankings page: the face-off takes the place of the champion bar and title fight box */
  const faceoff=el('<div id="lgFaceoff"></div>'),bannerBox=document.getElementById('worldChampionBanner');bannerBox?.before(faceoff);
@@ -167,7 +169,7 @@
   const p=fighterById(x.b.fighter_a_id),q=fighterById(x.b.fighter_b_id),A=p.name===m.a.fighter?p:q,B=A===p?q:p,champ=f=>(state.champions||[]).some(c=>c.fighter_id===f.id&&c.division===x.b.belt),art=ucsBeltArt(x.b.belt);
   const side=(c,f,k)=>'<div class="lg-face-half lg-face-'+k+'"><img src="'+esc(c.cut)+'" alt="'+esc(f.name)+'"></div>';
   const tag=(f,k)=>'<div class="lg-face-tag lg-face-tag-'+k+'"><p>'+(champ(f)?'Champion':'Challenger')+'</p><h3>'+name(f.id)+'</h3><strong>'+esc(rec(f).replace(/-0$/,''))+'</strong></div>';
-  const h='<section class="lg-face" aria-label="'+esc(A.name+' versus '+B.name)+'"><div class="lg-face-stage">'+side(m.a,A,'a')+side(m.b,B,'b')+'<i class="lg-face-cut" aria-hidden="true"></i>'+(art?'<img class="lg-face-belt" src="'+esc(art)+'" alt="'+esc(x.b.belt)+' belt">':'')+tag(A,'a')+tag(B,'b')+'</div><div class="lg-face-bar"><h2>'+esc(m.vow?m.vow.head:title(x.b.belt)+' title on the line')+'</h2><p>'+esc(longDay(x.b.bout_date))+' <span data-lg-short="'+esc(x.b.bout_date)+'"></span></p><button type="button" class="lg-btn" data-lg-compare="'+esc(A.id)+'" data-lg-with="'+esc(B.id)+'">Head to head</button></div></section>';
+  const h='<section class="lg-face" aria-label="'+esc(A.name+' versus '+B.name)+'"><div class="lg-face-stage">'+side(m.a,A,'a')+side(m.b,B,'b')+'<i class="lg-face-cut" aria-hidden="true"></i>'+(art?'<img class="lg-face-belt" src="'+esc(art)+'" alt="'+esc(x.b.belt)+' belt">':'')+tag(A,'a')+tag(B,'b')+'</div><div class="lg-face-bar"><h2>'+esc(m.vow?m.vow.head:title(x.b.belt)+' title on the line')+'</h2><p>'+(m.city?esc(m.city)+', ':'')+esc(longDay(x.b.bout_date))+' <span data-lg-short="'+esc(x.b.bout_date)+'"></span></p><button type="button" class="lg-btn" data-lg-compare="'+esc(A.id)+'" data-lg-with="'+esc(B.id)+'">Head to head</button></div></section>';
   if(faceoff._h!==h){faceoff._h=h;faceoff.innerHTML=h;tick();}
  }
  /* rankings: top three as big cards, the rest as a clean list, people without a result kept apart */
@@ -219,10 +221,20 @@
   if(wall._h!==h){wall._h=h;wall.innerHTML=h;}
  }
  const baseWall=window.renderChampionShowcase;if(typeof baseWall==='function')window.renderChampionShowcase=function(){const x=baseWall.apply(this,arguments);try{drawChamps();}catch(e){console.error('Champions:',e);wall.innerHTML='';wall._h='';}return x;};
+ /* the mega fight inside a fighter's profile */
+ function megaCard(f){
+  const x=bigFight(),m=x?.ev&&MEGA[x.ev.id];if(!m||![x.b.fighter_a_id,x.b.fighter_b_id].includes(f.id))return '';
+  const p=fighterById(x.b.fighter_a_id),q=fighterById(x.b.fighter_b_id),A=p.name===m.a.fighter?p:q,B=A===p?q:p,art=ucsBeltArt(x.b.belt);
+  const tag=(s,k)=>'<div class="lv-tag lv-tag-'+k+'"><h3>'+(s.id===f.id?esc(s.name):name(s.id))+'</h3><strong>'+esc(rec(s).replace(/-0$/,''))+'</strong></div>';
+  return '<section class="lv" aria-label="'+esc(A.name+' versus '+B.name)+'"><i class="lg-bulbs" aria-hidden="true"></i><div class="lv-stage"><img class="lv-man lv-a" src="'+esc(m.a.cut)+'" alt=""><img class="lv-man lv-b" src="'+esc(m.b.cut)+'" alt=""><div class="lv-mid"><p>'+esc(longDay(x.b.bout_date))+'</p><h2>'+esc(m.city||'Mega fight')+'</h2>'+(art?'<img class="lv-belt" src="'+esc(art)+'" alt="'+esc(x.b.belt)+' belt">':'')+'<div class="lg-mega-clock" data-lg-clock="'+esc(x.b.bout_date)+'" role="timer" aria-label="'+esc('Fight day is '+longDay(x.b.bout_date))+'"><span><b></b>days</span><span><b></b>hours</span><span><b></b>mins</span><span><b></b>secs</span></div></div>'+tag(A,'a')+tag(B,'b')+'</div><div class="lv-bar"><h2>'+esc(m.vow?m.vow.head:'UCS mega fight')+'</h2><button type="button" class="lg-btn" data-lv-go>See the mega fight</button></div><i class="lg-bulbs" aria-hidden="true"></i></section>';
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('[data-lv-go]')){document.querySelector('#fighterModal .profile-close')?.click();go('home');scrollTo(0,0);}});
+ /* where a fight is, when it isn't the usual arena */
+ window.ucsFightPlace=o=>{const x=bigFight(),m=x?.ev&&MEGA[x.ev.id];return m?.city&&(o.id===x.b.id||o.id===x.ev.id)?'<img src="https://flagcdn.com/w40/us.png" alt="US flag" style="width:20px;height:14px;vertical-align:middle;margin-right:5px"> '+esc(m.city):'';};
  /* fighter profile: same live elements, new layout */
  const profile=(()=>{
   const panel=document.querySelector('#fighterModal .fighter-profile-panel'),$i=id=>document.getElementById(id);if(!panel||!$i('profileName'))return null;
-  const P=el('<div id="lgProf"><header class="lp-hero"><div class="lp-bg"></div><div class="lp-photo"></div><div class="lp-id"><p class="lp-line"></p><div class="lp-name"></div><div class="lp-meta"></div><div class="lp-badges"></div><div class="lp-act"></div></div><div class="lp-right"><img class="lp-belt" alt="" hidden></div></header><div class="lp-stats"></div><div class="lp-body"><section class="lp-main"><div class="lp-head"><h3>Fights</h3></div></section><aside class="lp-side"><section class="lp-next"><h3>Next fight</h3></section><section class="lp-rate"><h3>Ratings</h3></section><section class="lp-about"><h3>About</h3></section></aside></div></div>');
+  const P=el('<div id="lgProf"><header class="lp-hero"><div class="lp-bg"></div><div class="lp-photo"></div><div class="lp-id"><p class="lp-line"></p><div class="lp-name"></div><div class="lp-meta"></div><div class="lp-badges"></div><div class="lp-act"></div></div><div class="lp-right"><img class="lp-belt" alt="" hidden></div></header><div class="lp-stats"></div><div class="lp-mega"></div><div class="lp-body"><section class="lp-main"><div class="lp-head"><h3>Fights</h3></div></section><aside class="lp-side"><section class="lp-next"><h3>Next fight</h3></section><section class="lp-rate"><h3>Ratings</h3></section><section class="lp-about"><h3>About</h3></section></aside></div></div>');
   const q=s=>P.querySelector(s),put=(s,...ids)=>q(s).append(...ids.map(i=>typeof i==='string'?$i(i):i).filter(Boolean));
   const old=[...panel.children].filter(n=>!n.classList.contains('profile-close')),off=el('<div class="lg-off" hidden></div>'),wld=panel.querySelector('.ucs-dossier-wld');
   const keep=[...panel.querySelectorAll('.profile-history')].filter(n=>!n.contains($i('profileUpcomingFights'))&&!n.contains($i('profileFightHistory')));
@@ -248,6 +260,7 @@
    const shot=[...mine.map(c=>c.showcase_image_url),f.avatar_url].find(safeHttps);q('.lp-photo').innerHTML=shot?'<img src="'+esc(shot)+'" alt="'+esc(f.name)+'">':'<span>'+esc((f.name||'?')[0].toUpperCase())+'</span>';
    const ban=safeHttps(f.banner_url)?f.banner_url:'';q('.lp-bg').style.backgroundImage=ban?'url("'+ban.replace(/["\\]/g,encodeURIComponent)+'")':'';
    const art=mine.map(c=>ucsBeltArt(c.division)).find(Boolean),belt=q('.lp-belt');belt.hidden=!art;if(art){belt.src=art;belt.alt=mine[0].division+' belt';}
+   const mg=megaCard(f);q('.lp-mega').innerHTML=mg;q('.lp-next').hidden=!!mg&&(state.scheduledBouts||[]).filter(b=>b.status==='scheduled'&&(b.fighter_a_id===f.id||b.fighter_b_id===f.id)).length<2;if(mg)tick();
    cmp.dataset.lgCompare=f.id;const own=$i('profileBio');own.hidden=!f.fighter_bio?.trim();
    const soc=$i('ucsProfileSocialLinks');soc.classList.add('lp-soc');panel.scrollTop=0;
   };
@@ -258,7 +271,7 @@
   const c=e.target.closest('[data-lg-cal]'),s=e.target.closest('[data-lg-share]');
   if(c){
    const d=local(c.dataset.lgCal),f=n=>n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0'),n=new Date(d);n.setDate(n.getDate()+1);
-   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//UCS//Fights//EN','BEGIN:VEVENT','UID:ucs-'+f(d)+'@ucsleague.vercel.app','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(n),'SUMMARY:UCS MEGA FIGHT: '+c.dataset.lgTitle,'URL:https://ucsleague.vercel.app/','END:VEVENT','END:VCALENDAR'].join('\r\n');
+   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//UCS//Fights//EN','BEGIN:VEVENT','UID:ucs-'+f(d)+'@ucsleague.vercel.app','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+f(d),'DTEND;VALUE=DATE:'+f(n),'SUMMARY:UCS MEGA FIGHT: '+c.dataset.lgTitle,...(c.dataset.lgCity?['LOCATION:'+c.dataset.lgCity]:[]),'URL:https://ucsleague.vercel.app/','END:VEVENT','END:VCALENDAR'].join('\r\n');
    const a=el('<a download="ucs-mega-fight.ics"></a>');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   }
   if(s){
@@ -335,6 +348,7 @@
   if(!home.querySelector(':scope>.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-rest"></div>';
   const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv);}
   home.lastElementChild.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
+  if(!draw.placed&&bf?.ev&&MEGA[bf.ev.id]?.city){draw.placed=true;try{renderEvents();}catch(_){}}
   drawFaceoff();drawRanks();drawChamps();tick();if(seen)document.querySelectorAll('.lg-mega-sides').forEach(n=>seen.observe(n));
  }
  let queued=0;const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{draw();openLinked();if(compare.open)drawCompare();}catch(e){console.error('League layout:',e);}});};

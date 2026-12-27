@@ -1577,7 +1577,7 @@ function renderEvents(){
         <div class="ucs-match-versus ucs-red-vs-logo" role="img" aria-label="VS"></div>
         <div class="ucs-match-person ucs-match-person-right">${portrait(c)}<div class="ucs-match-person-info"><strong>${esc(c?.name||'TBA')}</strong><small>${c?esc(ucsFullCardRecord(c)):'Fighter TBA'}</small></div></div>
       </div>
-      <div style="padding:4px 16px 12px;font-size:12px"><img src="https://flagcdn.com/w40/gb.png" alt="UK flag" style="width:20px;height:14px;vertical-align:middle;margin-right:5px"> London, Greenwich, The O2 Arena</div><div class="ucs-match-bottom"><span>${esc(b.belt?b.belt+' TITLE FIGHT':b.event_name||'Non-title bout')} · UPCOMING</span><button type="button" class="ucs-see-bout" data-see-bout="${esc(b.id)}">SEE BOUT ↗</button>${boutLink(b)}</div>
+      <div style="padding:4px 16px 12px;font-size:12px">${window.ucsFightPlace?.(b)||`<img src="https://flagcdn.com/w40/gb.png" alt="UK flag" style="width:20px;height:14px;vertical-align:middle;margin-right:5px"> London, Greenwich, The O2 Arena`}</div><div class="ucs-match-bottom"><span>${esc(b.belt?b.belt+' TITLE FIGHT':b.event_name||'Non-title bout')} · UPCOMING</span><button type="button" class="ucs-see-bout" data-see-bout="${esc(b.id)}">SEE BOUT ↗</button>${boutLink(b)}</div>
     </article>`;
   };
   // Don't repeat scheduled pairings from legacy event rows; leave stored records untouched.
@@ -1589,7 +1589,7 @@ function renderEvents(){
       normalize(e.name)===normalize(c.name+' vs '+a.name));
   });
   const legacy=state.events.filter(e=>!duplicate(e)).map(e=>
-    `<article class="event-row"><time>${esc(fmtDate(e.event_date))}</time><strong>${esc(e.name)}</strong><span>${esc(e.details||e.status)}</span><small><img src="https://flagcdn.com/w40/gb.png" alt="UK flag" style="width:20px;height:14px;vertical-align:middle;margin-right:5px"> London, Greenwich, The O2 Arena</small></article>`
+    `<article class="event-row"><time>${esc(fmtDate(e.event_date))}</time><strong>${esc(e.name)}</strong><span>${esc(e.details||e.status)}</span><small>${window.ucsFightPlace?.(e)||`<img src="https://flagcdn.com/w40/gb.png" alt="UK flag" style="width:20px;height:14px;vertical-align:middle;margin-right:5px"> London, Greenwich, The O2 Arena`}</small></article>`
   ).join('');
   root.innerHTML=ordered.map(boutCard).join('')+legacy||empty('No fight cards or results have been added yet.');
 }
