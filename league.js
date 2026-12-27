@@ -49,6 +49,7 @@
  const stats=(id,all)=>{
   const f=fighterById(id),mine=all.filter(x=>!x.n&&(x.w===id||x.l===id)),[w,l,d]=rec(f).split('-').map(Number);
   let run=0;const won=mine[0]?.w===id;for(const x of mine){if((x.w===id)!==won)break;run++;}
+  if(won&&!l&&!d)run=Math.max(run,w); /* unbeaten: some older wins are only in the record, not the fight list */
   return {f,w,l,d,total:w+l+d,ko:mine.filter(x=>x.w===id&&/KO/i.test(x.m)).length,run:won?run:-run,last:mine.slice(0,5).reverse().map(x=>x.w===id?'W':'L'),rate:w+l+d?Math.round(w/(w+l+d)*100):0,rating:Number(f.score||0)};
  };
  function leaders(all){
