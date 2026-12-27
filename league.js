@@ -131,6 +131,7 @@
   b:{cut:'assets/faceoff-bbk.webp',fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
   trailer:'assets/hymas-vs-bbk-trailer.mp4',
   city:'Las Vegas',
+  hero:'assets/hymas-vs-bbk-hero.mp4',heroSmall:'assets/hymas-vs-bbk-hero-small.mp4',side:'assets/hymas-vs-bbk-side.mp4',strip:'assets/hymas-vs-bbk-strip.mp4',
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
   zero:'Someone’s 0 has got to go...',
   blood:['There’s bad, bad, bad','Blood'],
@@ -281,24 +282,39 @@
  });
  /* poster banner: after 10 seconds on screen it swipes to the trailer once, then back to the poster */
  let trailerPlayed=false;
- function addTrailer(box,src){
+ const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData;
+ /* silent looping clip that only runs while it is on screen */
+ const clips='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause();},{rootMargin:'120px'}):null;
+ const clip=(src,at)=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.tabIndex=-1;if(still()){v.preload='metadata';v.src=src+'#t='+at;}else{v.preload='none';v.src=src;clips?clips.observe(v):v.play().catch(()=>{});}return v;};
+ const invite='https://discord.gg/eqdBfCwZSC';
+ const stripLink=src=>{const a=el('<a class="lg-strip" href="'+invite+'" target="_blank" rel="noopener noreferrer" aria-label="Hymas versus BBK, Las Vegas, Friday 1 January. Sign up in the UCS Discord"></a>');a.append(clip(src,2));return a;};
+ const pageStrip=el('<div id="lgStrip"></div>');document.querySelector('.ucs-footer')?.before(pageStrip);
+ function drawClips(m){
+  const slot=home.querySelector(':scope>.lg-stripslot'),side=home.querySelector('.lg-side');
+  for(const[n,on]of[[slot,m?.strip],[pageStrip,m?.strip]])if(n&&n._s!==(on||'')){n._s=on||'';n.replaceChildren(...(on?[stripLink(on)]:[]));}
+  if(side&&side._s!==(m?.side||'')){side._s=m?.side||'';const a=m?.side?el('<a href="#watch" data-lg-go="watch" aria-label="Hymas versus BBK. Where to watch"></a>'):null;if(a)a.append(clip(m.side,2));side.replaceChildren(...(a?[a]:[]));}
+ }
+ function addTrailer(box,src,m){
   if(!box)return;
   const a=el('<div class="lg-slide"></div>'),b=el('<div class="lg-slide lg-slide-v"><video muted playsinline preload="none" aria-label="Fight trailer"></video><button type="button" class="lg-sound">Turn sound on</button></div>'),nav=el('<div class="lg-slide-nav"><button type="button" aria-pressed="true">Poster</button><button type="button" aria-pressed="false">Trailer</button></div>');
   a.append(...box.childNodes);box.append(a,b,nav);box.classList.add('lg-slides');b.inert=true;
   const v=b.querySelector('video'),snd=b.querySelector('.lg-sound'),[p0,p1]=nav.children;v.muted=true;
+  /* the poster itself moves: it plays once, hands over to the trailer, then keeps looping */
+  let hero=null;if(m?.hero&&!still()){hero=document.createElement('video');hero.className='lg-hero';hero.muted=hero.playsInline=true;hero.setAttribute('muted','');hero.setAttribute('playsinline','');hero.setAttribute('aria-hidden','true');hero.preload='auto';hero.src=innerWidth<800&&m.heroSmall?m.heroSmall:m.hero;hero.onplaying=()=>a.classList.add('lg-hero-on');hero.onerror=()=>{hero?.remove();hero=null;a.classList.remove('lg-hero-on');};a.append(hero);
+   hero.ontimeupdate=()=>{if(hero&&hero.duration-hero.currentTime<7)load();};hero.onended=()=>{if(!trailerPlayed&&vis&&v.readyState>=3)show(true);else{hero.currentTime=0;hero.play().catch(()=>{});}};}
   const load=()=>{if(!v.src){v.src=src;v.preload='auto';v.load();}};
   let on=false,vis=false,held=false,left=10,x0=null;
   const label=()=>{snd.textContent=v.muted?'Turn sound on':'Mute';};
-  const show=t=>{on=t;box.classList.toggle('lg-on-v',t);a.inert=t;b.inert=!t;p0.setAttribute('aria-pressed',!t);p1.setAttribute('aria-pressed',t);if(t){trailerPlayed=true;held=false;load();if(v.ended||v.currentTime)v.currentTime=0;v.play().catch(()=>{});}else v.pause();};
+  const show=t=>{on=t;box.classList.toggle('lg-on-v',t);a.inert=t;b.inert=!t;p0.setAttribute('aria-pressed',!t);p1.setAttribute('aria-pressed',t);if(t){trailerPlayed=true;held=false;load();if(v.ended||v.currentTime)v.currentTime=0;hero?.pause();v.play().catch(()=>{});}else{v.pause();if(hero){hero.currentTime=0;if(vis)hero.play().catch(()=>{});}}};
   p0.onclick=()=>show(false);p1.onclick=()=>{if(!on)show(true);};
   snd.onclick=()=>{v.muted=!v.muted;v.volume=1;label();if(v.paused){held=false;v.play().catch(()=>{});}};
   v.onclick=()=>{held=!v.paused;if(held)v.pause();else v.play().catch(()=>{});};
   v.onended=()=>show(false);v.onerror=()=>{if(on)show(false);nav.hidden=true;trailerPlayed=true;};
   box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
   box.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(d<-50&&!on)show(true);else if(d>50&&on)show(false);},{passive:true});
-  new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;if(!on)return;if(!vis)v.pause();else if(!held)v.play().catch(()=>{});},{threshold:.4}).observe(box);
+  new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;if(!on){if(hero)vis?hero.play().catch(()=>{}):hero.pause();return;}if(!vis)v.pause();else if(!held)v.play().catch(()=>{});},{threshold:.4}).observe(box);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return;
-  const t=setInterval(()=>{if(trailerPlayed||!box.isConnected){clearInterval(t);return;}if(!vis||document.hidden)return;left--;if(left<=6)load();if(left<=0&&v.readyState>=3)show(true);},1000);
+  const t=setInterval(()=>{if(trailerPlayed||!box.isConnected){clearInterval(t);return;}if(hero||!vis||document.hidden)return;left--;if(left<=6)load();if(left<=0&&v.readyState>=3)show(true);},1000);
  }
  function takeover(all){
   const x=bigFight();if(!x)return '';
@@ -345,9 +361,10 @@
   if(eventsTop.dataset.h!==big){eventsTop.dataset.h=big;eventsTop.innerHTML=big;}
   const bf=bigFight(),dupe=bf?.ev&&document.querySelector('#ucsEventsGrid [data-open-ucs-event="'+CSS.escape(bf.ev.id)+'"]');document.querySelectorAll('.lg-dupe').forEach(n=>n.classList.remove('lg-dupe'));dupe?.closest('article,.ucs-event-card')?.classList.add('lg-dupe');
   /* the big fight is only rebuilt when it changes, so live updates never restart the trailer */
-  if(!home.querySelector(':scope>.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-rest"></div>';
-  const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv);}
-  home.lastElementChild.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
+  if(!home.querySelector('.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-stripslot"></div><div class="lg-split"><div class="lg-rest"></div><aside class="lg-side"></aside></div>';
+  drawClips(bf?.ev&&MEGA[bf.ev.id]);
+  const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv,MEGA[bf.ev.id]);}
+  home.querySelector('.lg-rest').innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
   if(!draw.placed&&bf?.ev&&MEGA[bf.ev.id]?.city){draw.placed=true;try{renderEvents();}catch(_){}}
   drawFaceoff();drawRanks();drawChamps();tick();if(seen)document.querySelectorAll('.lg-mega-sides').forEach(n=>seen.observe(n));
  }

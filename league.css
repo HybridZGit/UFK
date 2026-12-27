@@ -585,3 +585,17 @@ html.lg #fighterModal #lgProf .lv-bar h2{margin:0!important;font:900 42px/.9 var
  html.lg #fighterModal .lv-belt{position:absolute;top:330px;width:150px!important;margin:0}html.lg #fighterModal .lv .lg-mega-clock{margin-top:12px}html.lg #fighterModal .lv .lg-mega-clock b{font-size:34px}
  html.lg #fighterModal .lv-tag-a{left:16px}html.lg #fighterModal .lv-tag-b{right:16px}html.lg #fighterModal #lgProf .lv-tag h3{font-size:min(15vw,72px)!important}html.lg #fighterModal .lv-bar{padding:14px 16px 16px}html.lg #fighterModal #lgProf .lv-bar h2{font-size:34px!important}}
 @media(max-width:620px){html.lg #fighterModal #lgProf .lp-photo{position:relative}html.lg #fighterModal #lgProf .lp-photo:after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,rgba(5,6,8,.93) 85%)}}
+
+/* moving poster, side panel and strip */
+html.lg .lg-hero{position:absolute;left:50%;top:0;height:100%;width:min(1360px,100%);transform:translateX(-50%);object-fit:contain;opacity:0;transition:opacity .4s;pointer-events:none}
+html.lg .lg-hero-on .lg-hero{opacity:1}html.lg .lg-hero-on .lg-big-img{visibility:hidden}
+html.lg .lg-split{display:block}html.lg .lg-split .lg-rest{display:block;min-width:0}
+html.lg .lg-side{display:none}
+html.lg .lg-strip{display:block;line-height:0;background:#000;transition:filter .2s}html.lg .lg-strip:hover{filter:brightness(1.12)}
+html.lg .lg-strip video,html.lg .lg-side video{display:block;width:100%;height:auto}
+html.lg :is(.lg-strip,.lg-side a):focus-visible{outline:3px solid #fff;outline-offset:3px}
+html.lg .lg-stripslot{margin:0 0 36px}html.lg .lg-stripslot:empty,html.lg #lgStrip:empty{display:none}
+html.lg #lgStrip{width:min(1360px,100% - 32px);margin:44px auto 32px}html.lg body[data-page=home] #lgStrip,html.lg body[data-page=admin] #lgStrip{display:none}
+@media(max-width:700px){html.lg .lg-stripslot{width:100vw;margin-left:calc(50% - 50vw)}html.lg #lgStrip{width:100%}}
+@media(min-width:1160px){html.lg .lg-split:has(.lg-side>a){display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:24px;align-items:start}
+ html.lg .lg-side:has(>a){display:block;position:sticky;top:78px}html.lg .lg-side a{display:block;line-height:0}html.lg .lg-side video{max-height:calc(100vh - 96px);width:auto;max-width:100%;margin:0 auto}}
