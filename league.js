@@ -131,6 +131,7 @@
   b:{fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
   zero:'Someone’s 0 has got to go...',
+  blood:['There’s bad, bad, bad','Blood'],
   belt:'The biggest belt in UCS',
   vow:{head:'Loser has to retire. Forever.',text:'One of them hangs up the gloves for good. No rematch. No comeback.',ends:[['Can BBK finally be the one to end Hymas, and send him away for good?','If he does, he’s the new UCS World champion and you all get what you want.'],['Can Hymas finally be the one to send BBK away for good?','If he does, he keeps the belt and you have to live with it.']]}}};
  const until=d=>{const s=Math.max(0,Math.floor((local(d)-Date.now())/1000)),p=n=>String(n).padStart(2,'0');return [Math.floor(s/86400),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];};
@@ -153,6 +154,7 @@
    /* only shown while both fighters really are undefeated on the site */
    +(m.zero&&A.w&&B.w&&!A.l&&!B.l?'<div class="lg-mega-zero"><div class="lg-mega-zeros"><p>'+esc(A.f.name)+'<b>'+A.w+'-0</b></p><p>'+esc(B.f.name)+'<b>'+B.w+'-0</b></p></div><h2>'+esc(m.zero)+'</h2></div>':'')
    +(m.vow?'<div class="lg-mega-vow"><div><h2>'+esc(m.vow.head)+'</h2><p class="lg-mega-vow-text">'+esc(m.vow.text)+'</p><dl>'+m.vow.ends.map(e=>'<div><dt>'+esc(e[0])+'</dt><dd>'+esc(e[1])+'</dd></div>').join('')+'</dl></div></div>':'')
+   +(m.blood?'<h2 class="lg-mega-blood"><span>'+esc(m.blood[0])+'</span> '+esc(m.blood[1])+'</h2>':'')
    +'<table class="lg-big-tape"><thead><tr><td>'+name(A.f.id)+'</td><th><span class="lg-sr">Compared on</span></th><td>'+name(B.f.id)+'</td></tr></thead><tbody>'+row('Record',esc(rec(A.f)),esc(rec(B.f)))+row('Knockouts',A.ko,B.ko)+row('Win streak',run(A),run(B))+'</tbody></table>'
    +'<div class="lg-mega-end">'+(closer?'<p class="lg-big-close">'+(cut?'<span>'+esc(closer.slice(0,cut))+'</span> ':'')+esc(closer.slice(cut).trim())+'</p>':'')+'<div class="lg-big-act"><button type="button" class="lg-btn" data-lg-cal="'+esc(at)+'" data-lg-title="'+esc(a.f.name+' vs '+b.f.name)+'">Add to calendar</button><button type="button" class="lg-btn" data-lg-share="'+esc(a.f.name+' vs '+b.f.name)+'">Share the fight</button><button type="button" class="lg-btn" data-lg-compare="'+esc(a.f.id)+'" data-lg-with="'+esc(b.f.id)+'">Head to head</button><a href="#watch" data-lg-go="watch">Where to watch</a></div></div></section>';
  }

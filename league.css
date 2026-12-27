@@ -295,3 +295,6 @@ html.lg .lg-mega-zeros{display:flex;justify-content:center;gap:clamp(28px,9vw,15
 html.lg .lg-mega .lg-mega-zeros p{font:800 clamp(26px,3vw,46px)/1 var(--disp)!important;color:#fff!important;text-transform:uppercase}
 html.lg .lg-mega-zeros b{display:block;font:900 clamp(92px,15vw,240px)/.85 var(--disp);letter-spacing:-.03em}
 html.lg :is(#lgHome,#lgEvent) .lg-mega .lg-mega-zero h2{margin-top:24px!important;font:900 clamp(44px,7vw,116px)/.86 var(--disp)!important}
+
+html.lg :is(#lgHome,#lgEvent) .lg-mega h2.lg-mega-blood{width:100vw;margin:0 0 0 calc(50% - 50vw)!important;box-sizing:border-box;padding:52px 16px 60px;background:#000;text-align:center;font:900 clamp(120px,27vw,460px)/.82 var(--disp)!important;color:var(--lgred)!important;letter-spacing:-.03em!important}
+html.lg .lg-mega-blood span{display:block;margin-bottom:.12em;font-size:.26em;line-height:.95;color:#fff;letter-spacing:-.01em}
