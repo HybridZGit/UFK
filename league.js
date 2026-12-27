@@ -129,6 +129,7 @@
   head:'Both of them fought RAFA. Both of them were winning.',
   a:{fighter:'Hymas',when:'21 July, 1K bout',up:'4 points up',verdict:'KO',how:'Knocked out in the 9th round',after:'He was in control. Then RAFA put him to sleep. It was a 1K bout, so it doesn’t count on his UCS record. Nobody’s forgotten it.'},
   b:{fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
+  trailer:'assets/hymas-vs-bbk-trailer.mp4',
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
   zero:'Someone’s 0 has got to go...',
   blood:['There’s bad, bad, bad','Blood'],
@@ -170,6 +171,27 @@
    try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share(data);else{await navigator.clipboard.writeText(data.title+' '+url);s.textContent='Link copied';setTimeout(()=>s.textContent='Share the fight',2200);}}catch(_){}
   }
  });
+ /* poster banner: after 10 seconds on screen it swipes to the trailer once, then back to the poster */
+ let trailerPlayed=false;
+ function addTrailer(box,src){
+  if(!box)return;
+  const a=el('<div class="lg-slide"></div>'),b=el('<div class="lg-slide lg-slide-v"><video muted playsinline preload="none" aria-label="Fight trailer"></video><button type="button" class="lg-sound">Turn sound on</button></div>'),nav=el('<div class="lg-slide-nav"><button type="button" aria-pressed="true">Poster</button><button type="button" aria-pressed="false">Trailer</button></div>');
+  a.append(...box.childNodes);box.append(a,b,nav);box.classList.add('lg-slides');b.inert=true;
+  const v=b.querySelector('video'),snd=b.querySelector('.lg-sound'),[p0,p1]=nav.children;v.muted=true;
+  const load=()=>{if(!v.src){v.src=src;v.preload='auto';v.load();}};
+  let on=false,vis=false,held=false,left=10,x0=null;
+  const label=()=>{snd.textContent=v.muted?'Turn sound on':'Mute';};
+  const show=t=>{on=t;box.classList.toggle('lg-on-v',t);a.inert=t;b.inert=!t;p0.setAttribute('aria-pressed',!t);p1.setAttribute('aria-pressed',t);if(t){trailerPlayed=true;held=false;load();if(v.ended||v.currentTime)v.currentTime=0;v.play().catch(()=>{});}else v.pause();};
+  p0.onclick=()=>show(false);p1.onclick=()=>{if(!on)show(true);};
+  snd.onclick=()=>{v.muted=!v.muted;v.volume=1;label();if(v.paused){held=false;v.play().catch(()=>{});}};
+  v.onclick=()=>{held=!v.paused;if(held)v.pause();else v.play().catch(()=>{});};
+  v.onended=()=>show(false);v.onerror=()=>{if(on)show(false);nav.hidden=true;trailerPlayed=true;};
+  box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+  box.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(d<-50&&!on)show(true);else if(d>50&&on)show(false);},{passive:true});
+  new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;if(!on)return;if(!vis)v.pause();else if(!held)v.play().catch(()=>{});},{threshold:.4}).observe(box);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return;
+  const t=setInterval(()=>{if(trailerPlayed||!box.isConnected){clearInterval(t);return;}if(!vis||document.hidden)return;left--;if(left<=6)load();if(left<=0&&v.readyState>=3)show(true);},1000);
+ }
  function takeover(all){
   const x=bigFight();if(!x)return '';
   let a=stats(x.b.fighter_a_id,all),b=stats(x.b.fighter_b_id,all);
@@ -214,7 +236,10 @@
   const big=takeover(all);home.classList.toggle('lg-has-big',!!big);
   if(eventsTop.dataset.h!==big){eventsTop.dataset.h=big;eventsTop.innerHTML=big;}
   const bf=bigFight(),dupe=bf?.ev&&document.querySelector('#ucsEventsGrid [data-open-ucs-event="'+CSS.escape(bf.ev.id)+'"]');document.querySelectorAll('.lg-dupe').forEach(n=>n.classList.remove('lg-dupe'));dupe?.closest('article,.ucs-event-card')?.classList.add('lg-dupe');
-  home.innerHTML=big+'<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
+  /* the big fight is only rebuilt when it changes, so live updates never restart the trailer */
+  if(!home.querySelector(':scope>.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-rest"></div>';
+  const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv);}
+  home.lastElementChild.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
   tick();if(seen)document.querySelectorAll('.lg-mega-sides').forEach(n=>seen.observe(n));
  }
  let queued=0;const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{draw();openLinked();if(compare.open)drawCompare();}catch(e){console.error('League layout:',e);}});};
