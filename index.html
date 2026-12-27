@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#09090b" />
   <title>UCS — Undisputed Championship Series</title>
+  <!-- link preview for the current mega fight: change after 1 January 2027 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Undisputed Championship Series">
+  <meta property="og:title" content="UCS MEGA FIGHT: HYMAS VS BBK">
+  <meta property="og:description" content="He's backk... Friday 1 January, for the UCS World Championship.">
+  <meta property="og:url" content="https://ucsleague.vercel.app/">
+  <meta property="og:image" content="https://inmogjfgtmnnelwaliua.supabase.co/storage/v1/object/public/fighter-avatars/event-posters/c8c959fd-0fe1-4ad0-a952-08c7567c1ab5.png">
+  <meta property="og:image:width" content="1844">
+  <meta property="og:image:height" content="1032">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/ucs-white-flat-logo.svg?v=20261101" />
   <link rel="shortcut icon" href="assets/ucs-white-flat-logo.svg?v=20261101" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +31,7 @@
 .ucs-rp-search{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.ucs-rp-search input,.ucs-rp-search select,.ucs-rp-admin input,.ucs-rp-admin select{padding:12px;border:1px solid #51424c;border-radius:6px;background:#16141b;color:#fff;min-width:0}.ucs-rp-search input{flex:2;min-width:220px}.ucs-rp-search select{flex:1;min-width:180px}.ucs-rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:14px}.ucs-rp-card{padding:20px;border:1px solid #413540;border-radius:10px;background:#17141b;color:white;text-align:left;cursor:pointer}.ucs-rp-card:hover{border-color:#ed174c}.ucs-rp-card span,.ucs-rp-card b{color:#ff345b;font-size:12px}.ucs-rp-card strong,.ucs-rp-card small{display:block;margin:8px 0}.ucs-rp-card strong{font-size:20px}.ucs-rp-card small{color:#c3b6c2}.ucs-rp-player,.ucs-rp-admin{padding:20px;border:1px solid #4c3341;border-radius:12px;background:#15131a;margin:20px 0}.ucs-rp-player.hidden,.ucs-rp-admin.hidden{display:none}.ucs-rp-admin form,.ucs-rp-admin label{display:grid;gap:10px}.ucs-rp-admin form{gap:18px}.ucs-rp-admin label input,.ucs-rp-admin label select{width:100%}.ucs-rp-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ucs-rp-admin .ucs-rp-check{display:flex;align-items:center}.ucs-rp-admin .ucs-rp-check input{width:auto}.ucs-rp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #433440;padding:12px 0}.ucs-rp-row button{padding:7px;background:#25202b;color:white;border:1px solid #59424c;cursor:pointer}#ucsReplayProfileList .mini-action{margin:6px}@media(max-width:600px){.ucs-rp-cols{grid-template-columns:1fr}}
  .ucs-rp-share{margin:8px 0 14px;padding:8px 10px;border:1px solid #684352;border-radius:6px;background:#251620;color:#fff;cursor:pointer;font-size:12px}.ucs-rp-share-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}</style><script>/* League layout is the default. ?league=0 shows the old look, ?league=1 goes back. */
 (function(){var on=true;try{var q=new URLSearchParams(location.search).get('league');if(q!==null)sessionStorage.setItem('ucs_league',q);on=sessionStorage.getItem('ucs_league')!=='0';}catch(e){on=!/[?&]league=0/.test(location.search);}if(on)document.documentElement.classList.add('lg');})();</script>
-<link rel="stylesheet" href="league.css?v=7" />
+<link rel="stylesheet" href="league.css?v=8" />
 </head>
 <body>
 
@@ -926,7 +936,7 @@
   <div class="toast" id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=ucs-db-restored"></script>
-  <script src="app.js?v=ucs-faceoff-rebalanced-20261108"></script><script src="replays.js?v=7" defer></script><script src="league.js?v=8"></script>
+  <script src="app.js?v=ucs-faceoff-rebalanced-20261108"></script><script src="replays.js?v=7" defer></script><script src="league.js?v=9"></script>
 <section id="ucsContractFights" class="shell" style="padding:30px 0 16px"><h2 style="margin-bottom:8px">🏆 CONTRACT FIGHTS</h2><p style="opacity:.75">Open a Discord contract to see its matchup and title-fight status. UCS admins can optionally put a championship belt on an accepted contract.</p><div id="ucsContractFightCards" style="display:grid;gap:12px"><p>Loading contract fights…</p></div></section>
 <section id="ucsDiscordContractsBoard" class="shell" style="padding:32px 0 50px"><h2>🥊 CONTRACT ACTIVITY</h2><p style="opacity:.75">Discord challenges, acceptances, declines, contract channels, cancellations and results. Contract results do not alter official rankings.</p><div id="ucsDiscordContractRows" style="display:grid;gap:12px">Loading contract activity…</div></section>
 <script>
