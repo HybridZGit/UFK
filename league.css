@@ -599,3 +599,6 @@ html.lg #lgStrip{width:min(1360px,100% - 32px);margin:44px auto 32px}html.lg bod
 @media(max-width:700px){html.lg .lg-stripslot{width:100vw;margin-left:calc(50% - 50vw)}html.lg #lgStrip{width:100%}}
 @media(min-width:1160px){html.lg .lg-split:has(.lg-side>a){display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:24px;align-items:start}
  html.lg .lg-side:has(>a){display:block;position:sticky;top:78px}html.lg .lg-side a{display:block;line-height:0}html.lg .lg-side video{max-height:calc(100vh - 96px);width:auto;max-width:100%;margin:0 auto}}
+
+/* opening a page from its link starts at the very top */
+html.lg .page{scroll-margin-top:3000px}
