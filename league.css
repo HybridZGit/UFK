@@ -200,6 +200,11 @@ html.lg .lg-big-img{position:relative;display:block;width:min(1360px,100%);heigh
 html.lg .lg-big-body{display:grid;grid-template-columns:minmax(0,1.5fr) auto minmax(0,1.2fr);gap:20px 56px;align-items:center;padding:30px 0 34px;border-bottom:1px solid var(--rule)}
 html.lg :is(#lgHome,#lgEvent) .lg-big .lg-big-copy h2{font:800 clamp(48px,6vw,84px)/.9 var(--disp)!important;margin:0 0 14px!important;color:#fff!important;text-transform:none!important;letter-spacing:-.01em!important}
 html.lg .lg-big-copy p{margin:0 0 20px!important;max-width:54ch;font-size:17px;line-height:1.5;color:#cfd3db!important}
+html.lg .lg-big-told{align-items:start}
+html.lg :is(#lgHome,#lgEvent) .lg-big .lg-big-told .lg-big-copy h2{font-size:clamp(60px,8vw,124px)!important;line-height:.86!important;margin-bottom:12px!important}
+html.lg .lg-big-told .lg-big-copy p{font:600 23px/1.25 var(--disp)!important;color:#e6e8ec!important;margin:0 0 12px!important;max-width:38ch}
+html.lg .lg-big-told .lg-big-copy p.lg-big-tag{font:800 clamp(28px,2.6vw,38px)/1 var(--disp)!important;color:var(--lgred)!important;margin:0 0 24px!important;max-width:none}
+html.lg .lg-big-told .lg-big-act{margin-top:24px}
 html.lg .lg-big-act{display:flex;align-items:center;gap:20px}
 html.lg .lg-big-act a{color:#fff;text-underline-offset:4px;text-decoration:underline}
 html.lg .lg-big-when{text-align:center;padding-inline:44px;border-inline:1px solid var(--rule)}

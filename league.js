@@ -129,11 +129,13 @@
   const isChamp=s=>(state.champions||[]).some(c=>c.fighter_id===s.f.id&&String(c.division).toLowerCase()===String(x.b.belt||'').toLowerCase());
   if(isChamp(b)&&!isChamp(a))[a,b]=[b,a];
   const t=story(a,b,all,x.b.belt),d=String(x.ev?.details||'').trim(),own=d.length>30&&d.toLowerCase()!==String(x.ev?.name||'').toLowerCase()?d:'';
+  /* event details written as: headline, tagline, then the story, one per line */
+  const lines=own.split(/\n+/).map(l=>l.trim()).filter(Boolean),told=lines.length>2&&lines[0].length<=40;
   const days=Math.round((local(x.b.bout_date)-today())/864e5),run=s=>s.run>0?s.run+' in a row':s.run<0?'Lost last '+-s.run:'None';
   const row=(k,p,q)=>'<tr><td>'+p+'</td><th scope="row">'+k+'</th><td>'+q+'</td></tr>';
   return '<section class="lg-big" aria-label="'+esc(a.f.name+' versus '+b.f.name)+'"><div class="lg-big-poster"><img class="lg-big-glow" src="'+esc(x.poster)+'" alt="" aria-hidden="true"><img class="lg-big-img" src="'+esc(x.poster)+'" alt="'+esc(a.f.name+' versus '+b.f.name+' fight poster')+'"></div>'
-   +'<div class="lg-big-body"><div class="lg-big-copy"><h2>'+esc(t.head)+'</h2><p>'+esc(own||t.text)+'</p><div class="lg-big-act"><button type="button" class="lg-btn" data-lg-compare="'+esc(a.f.id)+'" data-lg-with="'+esc(b.f.id)+'">Head to head</button><a href="#watch" data-lg-go="watch">Where to watch</a></div></div>'
-   +'<div class="lg-big-when"><strong>'+(days===0?'Tonight':days===1?'Tomorrow':days+'<span>days</span>')+'</strong><p>'+esc(longDay(x.b.bout_date))+(x.b.belt?'<br>'+esc(title(x.b.belt))+' title on the line':'')+'</p></div>'
+   +'<div class="lg-big-body'+(told?' lg-big-told':'')+'"><div class="lg-big-copy">'+(told?'<h2>'+esc(lines[0])+'</h2><p class="lg-big-tag">'+esc(lines[1])+'</p>'+lines.slice(2).map(l=>'<p>'+esc(l)+'</p>').join(''):'<h2>'+esc(t.head)+'</h2><p>'+esc(own||t.text)+'</p>')+'<div class="lg-big-act"><button type="button" class="lg-btn" data-lg-compare="'+esc(a.f.id)+'" data-lg-with="'+esc(b.f.id)+'">Head to head</button><a href="#watch" data-lg-go="watch">Where to watch</a></div></div>'
+   +'<div class="lg-big-when"><strong>'+(days===0?'Tonight':days===1?'Tomorrow':days+'<span>days</span>')+'</strong><p>'+esc(longDay(x.b.bout_date))+(x.b.belt?'<br>For the UCS '+esc(title(x.b.belt))+' Championship':'')+'</p></div>'
    +'<table class="lg-big-tape"><thead><tr><td>'+name(a.f.id)+'</td><th><span class="lg-sr">Compared on</span></th><td>'+name(b.f.id)+'</td></tr></thead><tbody>'+row('Record',esc(rec(a.f)),esc(rec(b.f)))+row('Knockouts',a.ko,b.ko)+row('Win streak',run(a),run(b))+'</tbody></table></div></section>';
  }
 
