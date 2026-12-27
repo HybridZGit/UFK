@@ -172,9 +172,11 @@
  }
  /* rankings: top three as big cards, the rest as a clean list, people without a result kept apart */
  const board=el('<div id="lgRanks"></div>');document.querySelector('#rankings .rank-table-wrap')?.before(board);
+ /* level on rating: more wins, then fewer losses, then name, so places never swap between visits */
+ const byRank=(a,b)=>{const p=rec(a).split('-').map(Number),q=rec(b).split('-').map(Number);return Number(b.score||0)-Number(a.score||0)||q[0]-p[0]||p[1]-q[1]||String(a.name).localeCompare(String(b.name));};
  const contenders=div=>{const plat=['UCS PS5','UCS PC','UCS XBOX'].includes(div)?div.slice(4):null,champs=new Set((state.champions||[]).filter(c=>c.fighter_id&&c.division===div).map(c=>String(c.fighter_id)));
   const l=(state.fighters||[]).filter(f=>!champs.has(String(f.id))&&(div!=='UCS SIM World'||f.sim_division===true)&&(!plat||(f.platform||'').toUpperCase()===plat)&&ucsEligibleForDivision(f,div));
-  if(div==='UCS OPEN')l.sort((a,b)=>ucsOpenStats(b.id).w-ucsOpenStats(a.id).w||ucsOpenStats(a.id).l-ucsOpenStats(b.id).l||String(a.name).localeCompare(String(b.name)));
+  l.sort(byRank);if(div==='UCS OPEN')l.sort((a,b)=>ucsOpenStats(b.id).w-ucsOpenStats(a.id).w||ucsOpenStats(a.id).l-ucsOpenStats(b.id).l||String(a.name).localeCompare(String(b.name)));
   const r=f=>div==='UCS OPEN'?ucsOpenStats(f.id).record.split(' ')[0]:rec(f),fought=f=>r(f).split('-').some(n=>Number(n)>0);
   return {r,ranked:l.filter(fought),waiting:l.filter(f=>!fought(f))};};
  const worldRank=f=>{const i=contenders((state.champions||[]).find(c=>/^ucs world$/i.test(c.division))?.division||'UCS World').ranked.findIndex(x=>x.id===f.id);return i<0?null:i+1;};
@@ -314,7 +316,7 @@
   const lead=wf?'<section class="lg-champ"><div class="lg-champ-art">'+(safeHttps(world.showcase_image_url)?'<img src="'+esc(world.showcase_image_url)+'" alt="'+esc(wf.name)+'">':'<img class="lg-champ-logo" src="assets/ucs-white-flat-logo.svg" alt="">')+'</div><div class="lg-champ-copy"><p>World champion</p><h1>'+esc(wf.name)+'</h1><dl><div><dt>Record</dt><dd>'+esc(rec(wf))+'</dd></div><div><dt>Rating</dt><dd>'+Number(wf.score||0).toFixed(1)+'</dd></div><div><dt>Defences</dt><dd>'+Number(world.defenses||0)+'</dd></div></dl><button type="button" class="lg-btn" data-lg-fighter="'+esc(wf.id)+'">View profile</button></div></section>'
    :'<section class="lg-champ"><div class="lg-champ-art"><img class="lg-champ-logo" src="assets/ucs-white-flat-logo.svg" alt="UCS"></div><div class="lg-champ-copy"><p>World title</p><h1>Vacant</h1><button type="button" class="lg-btn" data-lg-go="rankings">See the contenders</button></div></section>';
 
-  const ranked=state.fighters.filter(f=>f.id!==wf?.id&&(Number(f.wins)+Number(f.losses)+Number(f.draws))>0).sort((a,b)=>Number(b.score)-Number(a.score)).slice(0,wf?9:10);
+  const ranked=state.fighters.filter(f=>f.id!==wf?.id&&(Number(f.wins)+Number(f.losses)+Number(f.draws))>0).sort(byRank).slice(0,wf?9:10);
   const row=(f,n)=>'<tr'+(n==='C'?' class="lg-c"':'')+'><td class="lg-pos">'+n+'</td><td><span class="lg-f">'+pic(f)+name(f.id)+'</span></td><td class="lg-num">'+esc(rec(f))+'</td><td class="lg-form">'+(form[f.id]||[]).slice(0,5).reverse().map(r=>'<b class="'+r+'">'+r+'</b>').join('')+'</td><td class="lg-num lg-rate">'+Number(f.score||0).toFixed(1)+'</td></tr>';
   const table='<section class="lg-box lg-table"><header><h2>Standings</h2><a href="#rankings" data-lg-go="rankings">Full rankings</a></header><table><thead><tr><th scope="col"><span class="lg-sr">Position</span>#</th><th scope="col">Fighter</th><th scope="col">Record</th><th scope="col" class="lg-form">Last 5</th><th scope="col">Rating</th></tr></thead><tbody>'+(wf?row(wf,'C'):'')+ranked.map((f,i)=>row(f,i+1)).join('')+'</tbody></table></section>';
 

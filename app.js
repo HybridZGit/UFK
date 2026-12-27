@@ -1665,7 +1665,7 @@ function renderTopEarners(){
   void ucsLoadEarnersContracts();
   const container=$('#ucsTopEarners');if(!container)return;
   const entries=state.fighters.map(f=>({fighter:f,earnings:Number(state.fighterEarnings.get(f.id)||0)}))
-    .filter(item=>Number.isFinite(item.earnings)&&item.earnings>=0)
+    .filter(item=>Number.isFinite(item.earnings)&&item.earnings>0)
     .sort((a,b)=>b.earnings-a.earnings||Number(b.fighter.score||0)-Number(a.fighter.score||0)||String(a.fighter.name||'').localeCompare(String(b.fighter.name||'')))
     .slice(0,10);
   if(!entries.length){container.innerHTML=empty('No fighter earnings recorded yet.');return;}
