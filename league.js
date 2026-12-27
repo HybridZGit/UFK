@@ -126,7 +126,7 @@
  /* mega fights: extra build-up for one event, keyed by event id. a = left of the poster, b = right */
  const MEGA={'db4960ac-fb90-4dd7-a544-8917393723a3':{
   head:'Both of them fought RAFA. Both of them were winning.',
-  a:{fighter:'Hymas',when:'21 July, 1K bout',up:'4 points up',verdict:'KO',how:'Knocked out in the 9th round',after:'He was in control. Then RAFA put him to sleep. Now he has to prove it won’t happen again.'},
+  a:{fighter:'Hymas',when:'21 July, 1K bout',up:'4 points up',verdict:'KO',how:'Knocked out in the 9th round',after:'He was in control. Then RAFA put him to sleep. It was a 1K bout, so it doesn’t count on his UCS record. Nobody’s forgotten it.'},
   b:{fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
   zero:'Someone’s 0 has got to go...',
