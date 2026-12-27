@@ -5,9 +5,10 @@
  const main=[['home','Home'],['rankings','Rankings'],['fights','Fights'],['events','Events'],['titles','Titles'],['news','News'],['replays','Replays']];
  const more=[['watch','Watch live'],['matchups','Matchups'],['community','Community'],['tournaments','Tournaments'],['betting','Betting'],['photography','Photos'],['admin','Admin']];
  const link=([id,t])=>'<a href="#'+id+'" data-lg="'+id+'">'+t+'</a>';
- const bar=el('<div class="lg-nav"><div class="lg-nav-main" role="navigation" aria-label="Main">'+main.map(link).join('')+'</div><details class="lg-more"><summary>More</summary><div>'+more.map(link).join('')+'</div></details></div>');
+ const bar=el('<div class="lg-nav"><div class="lg-nav-main" role="navigation" aria-label="Main">'+main.map(link).join('')+'</div><details class="lg-more"><summary>More</summary><div>'+'<button type="button" data-lg-compare="">Compare fighters</button>'+more.map(link).join('')+'</div></details></div>');
  const scores=el('<div class="lg-scores" aria-label="Latest results"><div class="lg-wrap"><a href="#titles" data-lg-go="titles">Results</a><div class="lg-scores-row"></div></div></div>');
  const top=document.querySelector('.topbar');top.querySelector('.brand').after(bar);top.after(scores);
+ const find=el('<button type="button" class="lg-find" aria-label="Search fighters" title="Search fighters (/)"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>');bar.after(find);
  const watch=top.querySelector('.ucs-watch-button');if(watch)watch.innerHTML='<span class="ucs-watch-live-dot" aria-hidden="true"></span> Watch live';
  const home=el('<div id="lgHome" class="lg-wrap"></div>');
  document.getElementById('home').prepend(home);
@@ -23,7 +24,8 @@
  document.addEventListener('click',e=>{
   const m=bar.querySelector('.lg-more');if(m.open&&!m.contains(e.target))m.open=false;
   const g=e.target.closest('[data-lg-go]');if(g){e.preventDefault();go(g.dataset.lgGo);return;}
-  const f=e.target.closest('[data-lg-fighter]');if(f)openFighterProfile(f.dataset.lgFighter);
+  const cmp=e.target.closest('[data-lg-compare]');if(cmp){m.open=false;search.close();openCompare(cmp.dataset.lgCompare);return;}
+  const f=e.target.closest('[data-lg-fighter]');if(f){search.close();compare.close();openFighterProfile(f.dataset.lgFighter);}
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')bar.querySelector('.lg-more').open=false;});
  const baseShow=window.showPage;window.showPage=function(id){baseShow(id);mark();};
@@ -31,7 +33,7 @@
  const method=m=>{const s=String(m||'').trim(),u=s.toUpperCase();return /^(KO|TKO|UD|SD|MD|DQ|NC|KO\/TKO)$/.test(u)?u:(s||'Result');};
  const day=d=>{const x=new Date(String(d||'').slice(0,10)+'T12:00:00');return isNaN(x)?'':x.toLocaleDateString(undefined,{day:'numeric',month:'short'});};
  function fights(){
-  const out=[],seen=new Set(),add=(id,w,l,m,d,k)=>{if(!w||!l||seen.has(id))return;seen.add(id);out.push({w,l,m:method(m),d:String(d||''),k});};
+  const out=[],seen=new Set(),add=(id,w,l,m,d,k)=>{if(!w||!l||seen.has(id))return;seen.add(id);const u=String(m||'').trim().toUpperCase();out.push({w,l,m:method(m),d:String(d||''),k,n:/^(NC|NO CONTEST)$/.test(u)?'no contest with':/^DRAW$/.test(u)?'drew with':''});};
   for(const r of state.results||[])add('r'+r.id,r.winner_id,r.loser_id,r.method,r.event_date,'Pro');
   for(const b of state.ucsHomeOfflineResults||[])add('o'+b.id,b.winner_fighter_id,b.winner_fighter_id===b.red_fighter_id?b.blue_fighter_id:b.red_fighter_id,b.result_method,b.completed_at||b.created_at,'Offline');
   for(const list of Object.values(state.ucsLeaderboardCompletedContractsByFighter||{}))for(const c of list)
@@ -43,11 +45,65 @@
  const pic=f=>safeHttps(f?.avatar_url)?'<img src="'+esc(f.avatar_url)+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'i\'),{textContent:this.dataset.i}))" data-i="'+esc((f.name||'?')[0].toUpperCase())+'">':'<i>'+esc((f?.name||'?')[0].toUpperCase())+'</i>';
  const title=d=>String(d||'').replace(/^UCS\s+/i,'').replace(/\bDIVISION\b/i,'').replace(/\bCHAMPIONSHIP\b/i,'').trim().toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/^Eu$/,'EU');
 
+ /* ---- stats shared by the leaders and the comparison ---- */
+ const stats=(id,all)=>{
+  const f=fighterById(id),mine=all.filter(x=>!x.n&&(x.w===id||x.l===id)),[w,l,d]=rec(f).split('-').map(Number);
+  let run=0;const won=mine[0]?.w===id;for(const x of mine){if((x.w===id)!==won)break;run++;}
+  return {f,w,l,d,total:w+l+d,ko:mine.filter(x=>x.w===id&&/KO/i.test(x.m)).length,run:won?run:-run,last:mine.slice(0,5).reverse().map(x=>x.w===id?'W':'L'),rate:w+l+d?Math.round(w/(w+l+d)*100):0,rating:Number(f.score||0)};
+ };
+ function leaders(all){
+  const s=state.fighters.map(f=>stats(f.id,all));
+  const list=(t,key,unit)=>{const top=s.filter(x=>x[key]>0).sort((a,b)=>b[key]-a[key]||b.rating-a.rating).slice(0,5);if(!top.length)return '';const max=top[0][key];
+   return '<div><h3>'+t+'</h3><ol>'+top.map(x=>'<li>'+name(x.f.id)+'<b>'+x[key]+'<span class="lg-sr"> '+unit+'</span></b><i style="width:'+Math.max(4,Math.round(x[key]/max*100))+'%"></i></li>').join('')+'</ol></div>';};
+  return '<section class="lg-leaders"><header><h2>League leaders</h2><button type="button" class="lg-btn" data-lg-compare="">Compare two fighters</button></header><div class="lg-leader-cols">'+list('Wins','w','wins')+list('Knockouts','ko','knockouts')+list('Win streak','run','wins in a row')+list('Fights','total','fights')+'</div></section>';
+ }
+ /* ---- search ---- */
+ const search=el('<dialog class="lg-dialog lg-search" aria-label="Search fighters"><form method="dialog"><input type="search" placeholder="Search fighters" aria-label="Fighter name" autocomplete="off"><button aria-label="Close search">Close</button></form><ul></ul></dialog>');
+ const compare=el('<dialog class="lg-dialog lg-compare" aria-label="Compare fighters"><form method="dialog"><h2>Head to head</h2><button aria-label="Close comparison">Close</button></form><div class="lg-picks"><select aria-label="First fighter"></select><select aria-label="Second fighter"></select></div><div class="lg-versus" aria-live="polite"></div></dialog>');
+ document.body.append(search,compare);
+ for(const d of [search,compare])d.addEventListener('click',e=>{if(e.target===d)d.close();});
+ const box=search.querySelector('input'),hits=search.querySelector('ul');
+ const find2=()=>{const q=box.value.trim().toLowerCase();
+  const m=(state.fighters||[]).filter(f=>f.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase().startsWith(q)-a.name.toLowerCase().startsWith(q))||Number(b.score)-Number(a.score)).slice(0,8);
+  hits.innerHTML=m.length?m.map(f=>'<li><span class="lg-f">'+pic(f)+name(f.id)+'</span><span class="lg-num">'+esc(rec(f))+'</span><button type="button" class="lg-link" data-lg-compare="'+esc(f.id)+'">Compare</button></li>').join(''):'<li class="lg-nohit">No fighter called “'+esc(box.value.trim())+'”. Check the spelling.</li>';};
+ const openSearch=()=>{box.value='';find2();if(!search.open)search.showModal();box.focus();};
+ box.addEventListener('input',find2);
+ search.querySelector('form').addEventListener('submit',e=>{if(e.submitter)return;e.preventDefault();});
+ box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hits.querySelector('[data-lg-fighter]')?.click();}});
+ document.querySelector('.lg-find').addEventListener('click',openSearch);
+ document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();openSearch();}});
+ /* ---- head to head ---- */
+ const [pa,pb]=compare.querySelectorAll('select'),vs=compare.querySelector('.lg-versus');
+ function drawCompare(){
+  const all=fights();if(!fighterById(pa.value)||!fighterById(pb.value))return;
+  if(pa.value===pb.value){vs.innerHTML='<p class="lg-none">Pick two different fighters.</p>';return;}
+  const a=stats(pa.value,all),b=stats(pb.value,all),belt=x=>(state.champions||[]).filter(c=>c.fighter_id===x.f.id).map(c=>title(c.division)).join(', ')||'None';
+  const run=x=>x.run?Math.abs(x.run)+(x.run>0?' won':' lost'):'None',form=x=>x.last.map(r=>'<b class="'+r+'">'+r+'</b>').join('')||'None';
+  const line=(t,x,y,p,q)=>'<tr><td'+(p>q?' class="lg-up"':'')+'>'+x+'</td><th scope="row">'+t+'</th><td'+(q>p?' class="lg-up"':'')+'>'+y+'</td></tr>';
+  const met=all.filter(x=>(x.w===a.f.id&&x.l===b.f.id)||(x.w===b.f.id&&x.l===a.f.id)),aw=met.filter(x=>!x.n&&x.w===a.f.id).length,bw=met.filter(x=>!x.n&&x.w===b.f.id).length;
+  vs.innerHTML='<div class="lg-faces"><div>'+pic(a.f)+name(a.f.id)+'</div><strong>'+aw+'<span>–</span>'+bw+'</strong><div>'+pic(b.f)+name(b.f.id)+'</div></div><p class="lg-meet">'+(met.length?'Fights between them':'They have never fought.')+'</p>'
+   +'<table class="lg-form"><tbody>'+line('Record',esc(rec(a.f)),esc(rec(b.f)),0,0)+line('Rating',a.rating.toFixed(1),b.rating.toFixed(1),a.rating,b.rating)+line('Win rate',a.rate+'%',b.rate+'%',a.rate,b.rate)+line('Knockouts',a.ko,b.ko,a.ko,b.ko)+line('Streak',run(a),run(b),a.run,b.run)+line('Last 5',form(a),form(b),0,0)+line('Belts',esc(belt(a)),esc(belt(b)),0,0)+'</tbody></table>'
+   +(met.length?'<ul class="lg-list">'+met.map(x=>'<li><span class="lg-date">'+esc(day(x.d))+'</span><span class="lg-vs">'+name(x.w,x.n?'':'lg-won')+' <small>'+(x.n||'beat')+'</small> '+name(x.l)+'</span><span class="lg-tag">'+esc(x.m)+'</span></li>').join('')+'</ul>':'')
+   +'<button type="button" class="lg-btn lg-share">Copy link</button>';
+ }
+ function openCompare(first,second){
+  const list=[...(state.fighters||[])].sort((x,y)=>x.name.localeCompare(y.name));if(list.length<2)return;
+  const top=[...list].sort((x,y)=>Number(y.score)-Number(x.score)),opts=list.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('');
+  pa.innerHTML=pb.innerHTML=opts;pa.value=first||top[0].id;pb.value=second||top.find(f=>f.id!==pa.value).id;
+  drawCompare();if(!compare.open)compare.showModal();
+ }
+ pa.addEventListener('change',drawCompare);pb.addEventListener('change',drawCompare);
+ vs.addEventListener('click',async e=>{const b=e.target.closest('.lg-share');if(!b)return;
+  const u=new URL(location.pathname,location.origin);if(/[?&]league=1/.test(location.search)||window.UCS_LEAGUE_PREVIEW)u.searchParams.set('league','1');u.searchParams.set('vs',fighterById(pa.value).name+'~'+fighterById(pb.value).name);
+  try{await navigator.clipboard.writeText(u.href);b.textContent='Link copied';}catch{prompt('Copy this link',u.href);}});
+ let linked=new URLSearchParams(location.search).get('vs');
+ const openLinked=()=>{if(!linked||!(state.fighters||[]).length)return;const [x,y]=linked.split('~').map(n=>state.fighters.find(f=>f.name.toLowerCase()===String(n||'').toLowerCase()));linked=null;if(x&&y)openCompare(x.id,y.id);};
+
  function draw(){
   if(!(state.fighters||[]).length){home.innerHTML='<p class="lg-empty">Loading the league…</p>';return;}
   const all=fights(),form={};
-  for(const x of all){(form[x.w]??=[]).push('W');(form[x.l]??=[]).push('L');}
-  scores.querySelector('.lg-scores-row').innerHTML=all.slice(0,10).map(x=>'<span class="lg-score">'+name(x.w)+'<small>beat</small>'+name(x.l)+'<em>'+esc(x.m)+'</em></span>').join('');
+  for(const x of all){if(x.n)continue;(form[x.w]??=[]).push('W');(form[x.l]??=[]).push('L');}
+  scores.querySelector('.lg-scores-row').innerHTML=all.slice(0,10).map(x=>'<span class="lg-score">'+name(x.w)+'<small>'+(x.n||'beat')+'</small>'+name(x.l)+'<em>'+esc(x.m)+'</em></span>').join('');
 
   const champs=(state.champions||[]),world=champs.find(c=>/^ucs world$/i.test(c.division)&&c.fighter_id),wf=world&&fighterById(world.fighter_id);
   const lead=wf?'<section class="lg-champ"><div class="lg-champ-art">'+(safeHttps(world.showcase_image_url)?'<img src="'+esc(world.showcase_image_url)+'" alt="'+esc(wf.name)+'">':'<img class="lg-champ-logo" src="assets/ucs-white-flat-logo.svg" alt="">')+'</div><div class="lg-champ-copy"><p>World champion</p><h1>'+esc(wf.name)+'</h1><dl><div><dt>Record</dt><dd>'+esc(rec(wf))+'</dd></div><div><dt>Rating</dt><dd>'+Number(wf.score||0).toFixed(1)+'</dd></div><div><dt>Defences</dt><dd>'+Number(world.defenses||0)+'</dd></div></dl><button type="button" class="lg-btn" data-lg-fighter="'+esc(wf.id)+'">View profile</button></div></section>'
@@ -62,12 +118,12 @@
 
   const up=(state.scheduledBouts||[]).filter(b=>b.status==='scheduled'&&fighterById(b.fighter_a_id)&&fighterById(b.fighter_b_id)).slice(0,4);
   const next='<section class="lg-box"><header><h2>Next fights</h2><a href="#fights" data-lg-go="fights">Fight card</a></header>'+(up.length?'<ul class="lg-list">'+up.map(b=>'<li><span class="lg-date">'+(b.bout_date?esc(day(b.bout_date)):'TBA')+'</span><span class="lg-vs">'+name(b.fighter_a_id)+' <small>v</small> '+name(b.fighter_b_id)+'</span><span class="lg-tag">'+(b.belt?esc(title(b.belt))+' title':'')+'</span></li>').join('')+'</ul>':'<div class="lg-none"><p>No fights are booked yet.</p><a class="lg-btn" href="https://discord.gg/eqdBfCwZSC" target="_blank" rel="noopener noreferrer">Sign up in Discord</a></div>')+'</section>';
-  const results='<section class="lg-box"><header><h2>Results</h2><a href="#titles" data-lg-go="titles">Title history</a></header><ul class="lg-list">'+all.slice(0,8).map(x=>'<li><span class="lg-date">'+esc(day(x.d))+'</span><span class="lg-vs">'+name(x.w,'lg-won')+' <small>beat</small> '+name(x.l)+'</span><span class="lg-tag">'+esc(x.m)+'</span></li>').join('')+'</ul></section>';
+  const results='<section class="lg-box"><header><h2>Results</h2><a href="#titles" data-lg-go="titles">Title history</a></header><ul class="lg-list">'+all.slice(0,8).map(x=>'<li><span class="lg-date">'+esc(day(x.d))+'</span><span class="lg-vs">'+name(x.w,x.n?'':'lg-won')+' <small>'+(x.n||'beat')+'</small> '+name(x.l)+'</span><span class="lg-tag">'+esc(x.m)+'</span></li>').join('')+'</ul></section>';
   const news=(state.news||[]).filter(n=>n.is_published!==false).slice(0,4);
   const press=news.length?'<section class="lg-box"><header><h2>News</h2><a href="#news" data-lg-go="news">All news</a></header><ul class="lg-press">'+news.map(n=>'<li><a href="#news" data-lg-go="news">'+esc(n.headline)+'</a><span class="lg-date">'+esc(day(n.published_at))+'</span></li>').join('')+'</ul></section>':'';
-  home.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
+  home.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
  }
- let queued=0;const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{draw();}catch(e){console.error('League layout:',e);}});};
+ let queued=0;const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{draw();openLinked();if(compare.open)drawCompare();}catch(e){console.error('League layout:',e);}});};
  for(const fn of ['renderAll','renderHome']){const base=window[fn];if(typeof base==='function')window[fn]=function(){const r=base.apply(this,arguments);soon();return r;};}
  const ad=document.querySelector('.ucs-sponsor-original');if(ad){const off=()=>ad.closest('.ucs-sponsor-banner').classList.add('lg-broken');ad.loading='eager';if(ad.complete&&!ad.naturalWidth)off();ad.addEventListener('error',off);ad.addEventListener('load',()=>ad.closest('.ucs-sponsor-banner').classList.remove('lg-broken'));}
  mark();soon();
