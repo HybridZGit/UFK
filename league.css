@@ -340,3 +340,88 @@ html.lg .lg-face-bar span{margin-left:12px;font-variant-numeric:tabular-nums}
 @media(max-width:700px){html.lg .lg-face-stage{height:440px}html.lg .lg-face-half img{height:72%!important;bottom:18%!important}html.lg .lg-face-a img{left:25%}html.lg .lg-face-b img{left:76%}html.lg .lg-face-half:after{inset:42% 0 0;background:linear-gradient(transparent,#000 72%)}html.lg .lg-face .lg-face-belt{top:63%!important;width:148px!important}html.lg .lg-face h3 .lg-name{font-size:clamp(50px,15.5vw,84px)!important}}
 /* other divisions: plain champion bar */
 html.lg #rankings #worldChampionBanner{background:var(--card)!important;border:0!important;border-top:4px solid var(--lggold)!important;border-radius:0!important;box-shadow:none!important}
+
+/* fighter profile */
+html.lg #fighterModal{padding:24px!important}
+html.lg #fighterModal .fighter-profile-panel{width:min(1160px,100%)!important;max-height:calc(100vh - 48px)!important;padding:0!important;border:0!important;border-top:5px solid var(--lgred)!important;border-radius:0!important;background:var(--ink)!important;box-shadow:0 30px 90px rgba(0,0,0,.7)!important;scrollbar-width:thin;scrollbar-color:#454b57 transparent}
+html.lg #fighterModal.ucs-is-champion .fighter-profile-panel{border-top-color:var(--lggold)!important}
+html.lg #fighterModal .fighter-profile-panel:before{display:none!important}
+html.lg #fighterModal .profile-close{position:sticky!important;float:right;top:14px!important;right:auto!important;margin:14px 14px -58px 0!important;width:44px!important;height:44px!important;border:0!important;border-radius:4px!important;background:rgba(0,0,0,.7)!important;color:#fff!important;font-size:28px!important;z-index:6}
+html.lg #fighterModal #lgProf{color:var(--txt);text-align:left}
+html.lg #fighterModal #lgProf *{letter-spacing:0;text-shadow:none!important}
+html.lg #fighterModal #lgProf h3{margin:0 0 14px!important;padding:0!important;border:0!important;font:700 26px/1 var(--disp)!important;color:#fff!important;text-transform:none!important}
+html.lg #fighterModal #lgProf .lp-hero{position:relative;display:grid;grid-template-columns:300px minmax(0,1fr) auto;gap:36px;align-items:end;min-height:370px;padding:0 36px 0 0;overflow:hidden;background:#07080a}
+html.lg #fighterModal #lgProf .lp-bg{position:absolute;inset:0;background:center/cover no-repeat;opacity:.34;filter:grayscale(1)}
+html.lg #fighterModal #lgProf .lp-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0 20%,rgba(7,8,10,.82) 46%,rgba(7,8,10,.72)),linear-gradient(transparent 40%,#07080a);pointer-events:none}
+html.lg #fighterModal #lgProf .lp-photo{position:relative;z-index:1;align-self:stretch;min-height:370px;background:linear-gradient(#2c313a,#12141a);overflow:hidden}
+html.lg #fighterModal.ucs-is-champion #lgProf .lp-photo{background:linear-gradient(#7a5f28,#17130a)}
+html.lg #fighterModal #lgProf .lp-photo img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:50% 0!important;border-radius:0!important}
+html.lg #fighterModal #lgProf .lp-photo span{position:absolute;inset:0;display:grid;place-items:center;font:800 150px/1 var(--disp);color:#59606d}
+html.lg #fighterModal #lgProf .lp-id{position:relative;z-index:1;padding:64px 0 32px;min-width:0}
+html.lg #fighterModal #lgProf .lp-line{margin:0!important;font:700 24px/1.05 var(--disp)!important;color:var(--dim)!important}
+html.lg #fighterModal #lgProf .lp-line.lp-gold{color:var(--lggold)!important}
+html.lg #fighterModal #lgProf #profileName{margin:4px 0 12px!important;font:900 clamp(56px,7.4vw,108px)/.84 var(--disp)!important;letter-spacing:-.02em!important;color:#fff!important;text-transform:uppercase!important;overflow-wrap:anywhere;text-align:left!important}
+html.lg #fighterModal #lgProf .lp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+html.lg #fighterModal #lgProf .lp-meta>*{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:500 16px/1.3 Inter,sans-serif!important;color:#d5d9e0!important}
+html.lg #fighterModal #lgProf .lp-meta .hidden,html.lg #fighterModal #lgProf .lp-badges .hidden{display:none!important}
+html.lg #fighterModal #lgProf .ucs-matcherino-verified{display:inline-flex;align-items:center;gap:6px}
+html.lg #fighterModal #lgProf .ucs-matcherino-verified *{font:500 16px/1.3 Inter,sans-serif!important;color:#d5d9e0!important;text-transform:lowercase}
+html.lg #fighterModal #lgProf .ucs-matcherino-label:first-letter{text-transform:uppercase}
+html.lg #fighterModal #lgProf .lp-badges{display:flex;flex-wrap:wrap;gap:8px}
+html.lg #fighterModal #lgProf .lp-badges>*{margin:12px 0 0!important}
+html.lg #fighterModal #lgProf .lp-badges span{display:inline-block;padding:5px 9px!important;border:0!important;border-radius:3px!important;background:#2a2e37!important;color:#e6e8ec!important;font:600 15px/1.1 var(--disp)!important}
+html.lg #fighterModal #lgProf .lp-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+html.lg #fighterModal #lgProf .lp-act button{width:auto!important;min-height:44px!important;margin:0!important;padding:0 18px!important;border:0!important;border-radius:4px!important;background:#2a2e37!important;color:#fff!important;box-shadow:none!important;font:700 18px/1 var(--disp)!important;text-transform:none!important;cursor:pointer;opacity:1!important;transform:none!important}
+html.lg #fighterModal #lgProf .lp-act #ucsFollowFighter{background:#fff!important;color:#0f1115!important}html.lg #fighterModal #lgProf .lp-act #ucsFollowFighter:disabled{background:#2a2e37!important;color:#aeb5c1!important}
+html.lg #fighterModal #lgProf .lp-act #profileContractBtn{background:var(--lgred)!important;text-transform:lowercase!important}html.lg #fighterModal #lgProf .lp-act #profileContractBtn:first-letter{text-transform:uppercase}
+html.lg #fighterModal #lgProf .lp-act .hidden{display:none!important}
+html.lg #fighterModal #lgProf button:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+html.lg #fighterModal #lgProf .lp-right{position:relative;z-index:1;padding:70px 0 32px;display:flex;flex-direction:column;align-items:flex-end;gap:24px}
+html.lg #fighterModal #lgProf .lp-belt{width:236px!important;height:auto!important;filter:drop-shadow(0 12px 20px rgba(0,0,0,.7))}html.lg #fighterModal #lgProf .lp-belt[hidden]{display:none!important}
+html.lg #fighterModal #lgProf .ucs-dossier-wld{display:flex!important;gap:26px!important;background:none!important;border:0!important;margin:0!important;width:auto!important}
+html.lg #fighterModal #lgProf .ucs-dossier-wld>div{padding:0!important;background:none!important;border:0!important;text-align:center!important;min-width:46px}
+html.lg #fighterModal #lgProf .ucs-dossier-wld strong{display:block;font:900 74px/.84 var(--disp)!important;color:#fff!important;font-variant-numeric:tabular-nums}
+html.lg #fighterModal #lgProf .ucs-dossier-wld small{display:block;margin-top:8px;font:500 15px/1 Inter,sans-serif!important;color:var(--dim)!important;text-transform:none!important}
+html.lg #fighterModal #lgProf .lp-stats{display:grid;grid-template-columns:repeat(4,auto) minmax(150px,auto) auto auto;background:var(--card);border-bottom:1px solid var(--rule)}
+html.lg #fighterModal #lgProf .lp-stats>div{padding:18px 14px 18px 22px;border-left:1px solid var(--rule)}html.lg #fighterModal #lgProf .lp-stats>div:first-child{border-left:0;padding-left:36px}
+html.lg #fighterModal #lgProf .lp-stats small{display:block;margin-bottom:8px;font:500 14px/1 Inter,sans-serif!important;color:var(--dim)!important}
+html.lg #fighterModal #lgProf .lp-stats :is(strong,span){display:block;margin:0!important;font:800 32px/1 var(--disp)!important;color:#fff!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.lg #fighterModal.ucs-is-champion #lgProf #profileRank{color:var(--lggold)!important}
+html.lg #fighterModal #lgProf .lp-form{display:flex;gap:4px;height:32px;align-items:center}
+html.lg #fighterModal #lgProf .lp-form b{display:grid;place-items:center;width:27px;height:27px;border-radius:3px;background:#4a505c;color:#fff;font:700 16px/1 var(--disp)}html.lg #fighterModal #lgProf .lp-form b.W{background:#16803c}html.lg #fighterModal #lgProf .lp-form b.L{background:#b3182b}
+html.lg #fighterModal #lgProf .lp-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:44px;padding:32px 36px 40px}
+html.lg #fighterModal #lgProf .lp-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:6px}html.lg #fighterModal #lgProf .lp-head h3{margin:0!important}
+html.lg #fighterModal #lgProf #ucsDossierTabs{display:flex!important;gap:4px!important;margin:0!important;padding:0!important;border:0!important;width:auto!important}
+html.lg #fighterModal #lgProf #ucsDossierTabs button{min-height:38px!important;margin:0!important;padding:0 13px!important;border:0!important;border-radius:4px!important;background:none!important;color:var(--dim)!important;font:700 18px/1 var(--disp)!important;text-transform:none!important;cursor:pointer}
+html.lg #fighterModal #lgProf #ucsDossierTabs button.active{background:#fff!important;color:#0f1115!important}
+html.lg #fighterModal #lgProf .profile-fight-row{display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;gap:16px!important;align-items:center!important;padding:13px 0!important;margin:0!important;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html.lg #fighterModal #lgProf .result-pill{display:grid!important;place-items:center;width:34px!important;height:34px!important;min-width:0!important;padding:0!important;border:0!important;border-radius:3px!important;background:#4a505c!important;color:#fff!important;font:800 20px/1 var(--disp)!important}
+html.lg #fighterModal #lgProf .result-pill.win{background:#16803c!important}html.lg #fighterModal #lgProf .result-pill.loss{background:#b3182b!important}
+html.lg #fighterModal #lgProf .profile-fight-row strong{font:700 23px/1.05 var(--disp)!important;color:#fff!important}
+html.lg #fighterModal #lgProf .profile-fight-row small{display:block;margin-top:4px;font:400 14px/1.35 Inter,sans-serif!important;color:var(--dim)!important}
+html.lg #fighterModal #lgProf .profile-fight-row small[style*="display:block"]{display:none!important}
+html.lg #fighterModal #lgProf .ucs-bout-kind{padding:0!important;border:0!important;background:none!important;font:600 14px/1.3 Inter,sans-serif!important;color:#d5d9e0!important;margin-right:4px}
+html.lg #fighterModal #lgProf .ucs-historical-record{margin-top:3px!important;font:400 14px/1.3 Inter,sans-serif!important;color:var(--dim)!important}html.lg #fighterModal #lgProf .ucs-historical-record span{color:inherit!important}html.lg #fighterModal #lgProf .ucs-historical-record:before{content:"Opponent then: "}
+html.lg #fighterModal #lgProf .profile-fight-row :is(.ucs-good-win-tag,.ucs-result-title){font:600 16px/1.2 var(--disp)!important;color:var(--lggold)!important;background:none!important;border:0!important;padding:0!important;margin-top:4px!important}
+html.lg #fighterModal #lgProf .lp-side{display:flex;flex-direction:column;gap:34px}
+html.lg #fighterModal #lgProf .ucs-upcoming-card{padding:18px!important;margin:0 0 10px!important;border:0!important;border-left:4px solid var(--lgred)!important;border-radius:0!important;background:var(--card)!important;box-shadow:none!important}
+html.lg #fighterModal #lgProf .ucs-upcoming-main{display:block!important}html.lg #fighterModal #lgProf .ucs-upcoming-fighter{display:flex!important;gap:14px!important;align-items:center!important}
+html.lg #fighterModal #lgProf .ucs-upcoming-avatar,html.lg #fighterModal #lgProf .ucs-upcoming-avatar img{width:62px!important;height:62px!important;border-radius:4px!important;object-fit:cover!important;flex:none;border:0!important}
+html.lg #fighterModal #lgProf .ucs-upcoming-fighter-info small{display:none!important}html.lg #fighterModal #lgProf .ucs-upcoming-fighter-info strong{display:block;font:800 32px/1 var(--disp)!important;color:#fff!important}
+html.lg #fighterModal #lgProf .ucs-upcoming-fighter-info span{font:400 14px/1.4 Inter,sans-serif!important;color:var(--dim)!important}
+html.lg #fighterModal #lgProf .ucs-upcoming-meta{display:block!important;margin-top:14px;text-align:left!important}html.lg #fighterModal #lgProf .ucs-upcoming-meta strong{display:block;font:700 21px/1.1 var(--disp)!important;color:#fff!important}
+html.lg #fighterModal #lgProf .ucs-inline-belt{display:block;margin-top:4px;padding:0!important;border:0!important;background:none!important;font:700 19px/1.2 var(--disp)!important;color:var(--lggold)!important}html.lg #fighterModal #lgProf .ucs-inline-status{display:none!important}
+html.lg #fighterModal #lgProf .ucs-upcoming-action{width:100%!important;min-height:42px!important;margin-top:14px!important;border:0!important;border-radius:4px!important;background:#2a2e37!important;color:#fff!important;font:700 17px/1 var(--disp)!important}
+html.lg #fighterModal #lgProf #profileRatingBars{display:grid!important;grid-template-columns:1fr!important;gap:14px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html.lg #fighterModal #lgProf .ucs-reference-meter{display:grid!important;grid-template-columns:92px 1fr 40px!important;gap:12px!important;align-items:center!important;margin:0!important;padding:0!important;border:0!important}
+html.lg #fighterModal #lgProf .ucs-meter-name{font:500 15px/1 Inter,sans-serif!important;color:#d5d9e0!important}html.lg #fighterModal #lgProf .ucs-meter-name:before{display:none!important}
+html.lg #fighterModal #lgProf .ucs-meter-track{display:block!important;width:auto!important;height:8px!important;border-radius:0!important;background:#2b2f38!important;overflow:hidden}html.lg #fighterModal #lgProf .ucs-meter-track span{display:block!important;height:100%!important;border-radius:0!important;background:var(--lgred)!important}
+html.lg #fighterModal #lgProf .ucs-reference-meter strong{font:700 21px/1 var(--disp)!important;color:#fff!important;text-align:right!important;font-variant-numeric:tabular-nums}
+html.lg #fighterModal #lgProf .lp-about>*:not(h3){margin:0 0 8px!important;padding:0!important;border:0!important;font:400 15px/1.5 Inter,sans-serif!important;color:#c9ced7!important;text-align:left!important;justify-content:flex-start!important}
+html.lg #fighterModal #lgProf .lp-about [hidden]{display:none!important}html.lg #fighterModal #lgProf .lp-about strong{color:var(--dim)!important;font-weight:500!important;margin-right:8px!important;text-transform:capitalize}html.lg #fighterModal #lgProf .lp-about a{color:#fff!important;text-underline-offset:3px}
+html.lg #fighterModal #lgProf #ucsPublicFighterId code{color:var(--dim)!important;font-size:12px!important}html.lg #fighterModal #lgProf #ucsPublicFighterId button{border:0!important;background:#2a2e37!important;color:#fff!important}
+html.lg #fighterModal #lgProf>.profile-history,html.lg #fighterModal #lgProf>#ucsProfileBoutBanners{margin:0!important;padding:0 36px 36px!important;border:0!important;background:none!important}
+html.lg #fighterModal #lgProf .ucs-bout-history-title,html.lg #fighterModal #lgProf>.profile-history .profile-section-title span{margin:0 0 14px!important;font:700 26px/1 var(--disp)!important;color:#fff!important;text-align:left!important}
+html.lg #fighterModal #lgProf #ucsProfileBoutBanners:empty{display:none}
+@media(max-width:1000px){html.lg #fighterModal #lgProf .lp-hero{grid-template-columns:240px minmax(0,1fr);gap:0 26px;padding-right:22px}html.lg #fighterModal #lgProf .lp-right{grid-column:2;padding:0 0 28px;flex-direction:row;justify-content:space-between;align-items:center}html.lg #fighterModal #lgProf .lp-belt{display:none!important}html.lg #fighterModal #lgProf .lp-photo{grid-row:1/3}html.lg #fighterModal #lgProf .lp-id{padding-bottom:20px}html.lg #fighterModal #lgProf .lp-stats{grid-template-columns:repeat(4,1fr)}html.lg #fighterModal #lgProf .lp-stats>div{border-bottom:1px solid var(--rule);padding-left:22px!important}html.lg #fighterModal #lgProf .lp-body{grid-template-columns:1fr;padding:28px 22px}html.lg #fighterModal #lgProf .lp-side{order:-1}}
+@media(max-width:620px){html.lg #fighterModal{padding:0!important}html.lg #fighterModal .fighter-profile-panel{max-height:100dvh!important;height:100dvh}html.lg #fighterModal #lgProf .lp-hero{display:block;min-height:0;padding:0 0 22px}html.lg #fighterModal #lgProf .lp-photo{min-height:0;height:330px}html.lg #fighterModal #lgProf .lp-hero:after{background:linear-gradient(transparent 130px,#07080a 330px)}html.lg #fighterModal #lgProf .lp-id{margin-top:-92px;padding:0 18px 20px;z-index:2}html.lg #fighterModal #lgProf .lp-right{z-index:2;padding:0 18px;justify-content:flex-start}html.lg #fighterModal #lgProf #profileName{font-size:68px!important}html.lg #fighterModal #lgProf .lp-stats{grid-template-columns:repeat(3,1fr)}html.lg #fighterModal #lgProf .lp-stats>div{padding:14px 10px 14px 18px!important}html.lg #fighterModal #lgProf .lp-stats>div:nth-child(5){grid-column:span 2}html.lg #fighterModal #lgProf .lp-form b{width:24px}html.lg #fighterModal #lgProf .lp-stats :is(strong,span){font-size:27px!important}html.lg #fighterModal #lgProf .lp-body{padding:26px 18px;gap:32px}html.lg #fighterModal #lgProf .lp-act button{flex:1 1 40%}html.lg #fighterModal #lgProf>.profile-history,html.lg #fighterModal #lgProf>#ucsProfileBoutBanners{padding:0 18px 30px!important}}

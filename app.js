@@ -1205,7 +1205,7 @@ function openFighterProfile(id){
     server.innerHTML=safeHttps(url)?`<img src="${esc(url)}" alt="Server icon" loading="lazy">`:'';
   }
   $('#profileBio').textContent=f.fighter_bio?.trim()||'This fighter has not added a biography yet.';
-  $('#profileScoutLabel').textContent=f.is_underdog?'UNDERDOG':(former.length?'FORMER CHAMPION':titles.length?'CHAMPION':'CONTENDER');
+  $('#profileScoutLabel').textContent=f.is_underdog?'UNDERDOG':(titles.length?'CHAMPION':former.length?'FORMER CHAMPION':'CONTENDER');
   const winsRecorded=history.filter(x=>x.winner_id===f.id&&!/^NC$|^NO CONTEST$/i.test(String(x.method||'')));
   const kos=winsRecorded.filter(x=>/\b(KO|TKO|KNOCKOUT)\b/i.test(String(x.method||''))).length;
   const recordWins=Number(f.wins||0);
