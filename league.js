@@ -94,7 +94,7 @@
  }
  pa.addEventListener('change',drawCompare);pb.addEventListener('change',drawCompare);
  vs.addEventListener('click',async e=>{const b=e.target.closest('.lg-share');if(!b)return;
-  const u=new URL(location.pathname,location.origin);if(/[?&]league=1/.test(location.search)||window.UCS_LEAGUE_PREVIEW)u.searchParams.set('league','1');u.searchParams.set('vs',fighterById(pa.value).name+'~'+fighterById(pb.value).name);
+  const u=new URL(location.pathname,location.origin);u.searchParams.set('vs',fighterById(pa.value).name+'~'+fighterById(pb.value).name);
   try{await navigator.clipboard.writeText(u.href);b.textContent='Link copied';}catch{prompt('Copy this link',u.href);}});
  let linked=new URLSearchParams(location.search).get('vs');
  const openLinked=()=>{if(!linked||!(state.fighters||[]).length)return;const [x,y]=linked.split('~').map(n=>state.fighters.find(f=>f.name.toLowerCase()===String(n||'').toLowerCase()));linked=null;if(x&&y)openCompare(x.id,y.id);};
