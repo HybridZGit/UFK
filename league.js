@@ -127,8 +127,8 @@
  /* mega fights: extra build-up for one event, keyed by event id. a = left of the poster, b = right */
  const MEGA={'db4960ac-fb90-4dd7-a544-8917393723a3':{
   head:'Both of them fought RAFA. Both of them were winning.',
-  a:{fighter:'Hymas',when:'21 July, 1K bout',up:'4 points up',verdict:'KO',how:'Knocked out in the 9th round',after:'He was in control. Then RAFA put him to sleep. It was a 1K bout, so it doesn’t count on his UCS record. Nobody’s forgotten it.'},
-  b:{fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
+  a:{cut:'assets/faceoff-hymas.webp',fighter:'Hymas',when:'21 July, 1K bout',up:'4 points up',verdict:'KO',how:'Knocked out in the 9th round',after:'He was in control. Then RAFA put him to sleep. It was a 1K bout, so it doesn’t count on his UCS record. Nobody’s forgotten it.'},
+  b:{cut:'assets/faceoff-bbk.webp',fighter:'BBK',when:'21 October',up:'Won it on points',verdict:'DQ',how:'Controversial disqualification',after:'The win was taken off him, until UCS overturned it. Now he wants the belt.'},
   trailer:'assets/hymas-vs-bbk-trailer.mp4',
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
   zero:'Someone’s 0 has got to go...',
@@ -159,6 +159,18 @@
    +'<table class="lg-big-tape"><thead><tr><td>'+name(A.f.id)+'</td><th><span class="lg-sr">Compared on</span></th><td>'+name(B.f.id)+'</td></tr></thead><tbody>'+row('Record',esc(rec(A.f)),esc(rec(B.f)))+row('Knockouts',A.ko,B.ko)+row('Win streak',run(A),run(B))+'</tbody></table>'
    +'<div class="lg-mega-end">'+(closer?'<p class="lg-big-close">'+(cut?'<span>'+esc(closer.slice(0,cut))+'</span> ':'')+esc(closer.slice(cut).trim())+'</p>':'')+'<div class="lg-big-act"><button type="button" class="lg-btn" data-lg-cal="'+esc(at)+'" data-lg-title="'+esc(a.f.name+' vs '+b.f.name)+'">Add to calendar</button><button type="button" class="lg-btn" data-lg-share="'+esc(a.f.name+' vs '+b.f.name)+'">Share the fight</button><button type="button" class="lg-btn" data-lg-compare="'+esc(a.f.id)+'" data-lg-with="'+esc(b.f.id)+'">Head to head</button><a href="#watch" data-lg-go="watch">Where to watch</a></div></div></section>';
  }
+ /* rankings page: the face-off takes the place of the champion bar and title fight box */
+ const faceoff=el('<div id="lgFaceoff"></div>'),bannerBox=document.getElementById('worldChampionBanner');bannerBox?.before(faceoff);
+ function drawFaceoff(){
+  const x=bigFight(),m=x?.ev&&MEGA[x.ev.id],on=!!(m&&m.a.cut&&m.b.cut&&String(x.b.belt||'').toLowerCase()===String(state.rankingDivision||'').toLowerCase());
+  document.getElementById('rankings').classList.toggle('lg-has-face',on);if(!on){faceoff.innerHTML='';faceoff._h='';return;}
+  const p=fighterById(x.b.fighter_a_id),q=fighterById(x.b.fighter_b_id),A=p.name===m.a.fighter?p:q,B=A===p?q:p,champ=f=>(state.champions||[]).some(c=>c.fighter_id===f.id&&c.division===x.b.belt),art=ucsBeltArt(x.b.belt);
+  const side=(c,f,k)=>'<div class="lg-face-half lg-face-'+k+'"><img src="'+esc(c.cut)+'" alt="'+esc(f.name)+'"></div>';
+  const tag=(f,k)=>'<div class="lg-face-tag lg-face-tag-'+k+'"><p>'+(champ(f)?'Champion':'Challenger')+'</p><h3>'+name(f.id)+'</h3><strong>'+esc(rec(f).replace(/-0$/,''))+'</strong></div>';
+  const h='<section class="lg-face" aria-label="'+esc(A.name+' versus '+B.name)+'"><div class="lg-face-stage">'+side(m.a,A,'a')+side(m.b,B,'b')+'<i class="lg-face-cut" aria-hidden="true"></i>'+(art?'<img class="lg-face-belt" src="'+esc(art)+'" alt="'+esc(x.b.belt)+' belt">':'')+tag(A,'a')+tag(B,'b')+'</div><div class="lg-face-bar"><h2>'+esc(m.vow?m.vow.head:title(x.b.belt)+' title on the line')+'</h2><p>'+esc(longDay(x.b.bout_date))+' <span data-lg-short="'+esc(x.b.bout_date)+'"></span></p><button type="button" class="lg-btn" data-lg-compare="'+esc(A.id)+'" data-lg-with="'+esc(B.id)+'">Head to head</button></div></section>';
+  if(faceoff._h!==h){faceoff._h=h;faceoff.innerHTML=h;tick();}
+ }
+ const baseChamp=window.renderRankingChampion;if(typeof baseChamp==='function')window.renderRankingChampion=function(){const r=baseChamp.apply(this,arguments);try{drawFaceoff();}catch(e){console.error('Face-off:',e);}return r;};
  document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-lg-cal]'),s=e.target.closest('[data-lg-share]');
   if(c){
@@ -240,7 +252,7 @@
   if(!home.querySelector(':scope>.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-rest"></div>';
   const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv);}
   home.lastElementChild.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
-  tick();if(seen)document.querySelectorAll('.lg-mega-sides').forEach(n=>seen.observe(n));
+  drawFaceoff();tick();if(seen)document.querySelectorAll('.lg-mega-sides').forEach(n=>seen.observe(n));
  }
  let queued=0;const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{draw();openLinked();if(compare.open)drawCompare();}catch(e){console.error('League layout:',e);}});};
  for(const fn of ['renderAll','renderHome']){const base=window[fn];if(typeof base==='function')window[fn]=function(){const r=base.apply(this,arguments);soon();return r;};}
