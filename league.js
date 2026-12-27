@@ -2,12 +2,13 @@
 (function(){
  if(!document.documentElement.classList.contains('lg'))return;
  const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild;};
- const main=[['home','Home'],['rankings','Rankings'],['fights','Fights'],['events','Events'],['titles','Titles'],['news','News'],['replays','Replays'],['watch','Watch live']];
- const more=[['matchups','Matchups'],['community','Community'],['tournaments','Tournaments'],['betting','Betting'],['photography','Photos'],['admin','Admin']];
+ const main=[['home','Home'],['rankings','Rankings'],['fights','Fights'],['events','Events'],['titles','Titles'],['news','News'],['replays','Replays']];
+ const more=[['watch','Watch live'],['matchups','Matchups'],['community','Community'],['tournaments','Tournaments'],['betting','Betting'],['photography','Photos'],['admin','Admin']];
  const link=([id,t])=>'<a href="#'+id+'" data-lg="'+id+'">'+t+'</a>';
- const bar=el('<div class="lg-nav"><div class="lg-wrap"><div class="lg-nav-main" role="navigation" aria-label="Main">'+main.map(link).join('')+'</div><details class="lg-more"><summary>More</summary><div>'+more.map(link).join('')+'</div></details></div></div>');
- const scores=el('<div class="lg-scores" aria-label="Latest results"><div class="lg-wrap"><div class="lg-scores-row" tabindex="0"></div></div></div>');
- document.querySelector('.topbar').after(bar,scores);
+ const bar=el('<div class="lg-nav"><div class="lg-nav-main" role="navigation" aria-label="Main">'+main.map(link).join('')+'</div><details class="lg-more"><summary>More</summary><div>'+more.map(link).join('')+'</div></details></div>');
+ const scores=el('<div class="lg-scores" aria-label="Latest results"><div class="lg-wrap"><a href="#titles" data-lg-go="titles">Results</a><div class="lg-scores-row"></div></div></div>');
+ const top=document.querySelector('.topbar');top.querySelector('.brand').after(bar);top.after(scores);
+ const watch=top.querySelector('.ucs-watch-button');if(watch)watch.innerHTML='<span class="ucs-watch-live-dot" aria-hidden="true"></span> Watch live';
  const home=el('<div id="lgHome" class="lg-wrap"></div>');
  document.getElementById('home').prepend(home);
 
@@ -46,7 +47,7 @@
   if(!(state.fighters||[]).length){home.innerHTML='<p class="lg-empty">Loading the league…</p>';return;}
   const all=fights(),form={};
   for(const x of all){(form[x.w]??=[]).push('W');(form[x.l]??=[]).push('L');}
-  scores.firstElementChild.firstElementChild.innerHTML=all.slice(0,12).map(x=>'<div class="lg-score"><span class="lg-score-top"><span>'+esc(day(x.d))+'</span><span>'+esc(x.m)+'</span></span><span class="lg-score-w">'+name(x.w)+'<b>W</b></span><span class="lg-score-l">'+name(x.l)+'<b>L</b></span></div>').join('');
+  scores.querySelector('.lg-scores-row').innerHTML=all.slice(0,10).map(x=>'<span class="lg-score">'+name(x.w)+'<small>beat</small>'+name(x.l)+'<em>'+esc(x.m)+'</em></span>').join('');
 
   const champs=(state.champions||[]),world=champs.find(c=>/^ucs world$/i.test(c.division)&&c.fighter_id),wf=world&&fighterById(world.fighter_id);
   const lead=wf?'<section class="lg-champ"><div class="lg-champ-art">'+(safeHttps(world.showcase_image_url)?'<img src="'+esc(world.showcase_image_url)+'" alt="'+esc(wf.name)+'">':'<img class="lg-champ-logo" src="assets/ucs-white-flat-logo.svg" alt="">')+'</div><div class="lg-champ-copy"><p>World champion</p><h1>'+esc(wf.name)+'</h1><dl><div><dt>Record</dt><dd>'+esc(rec(wf))+'</dd></div><div><dt>Rating</dt><dd>'+Number(wf.score||0).toFixed(1)+'</dd></div><div><dt>Defences</dt><dd>'+Number(world.defenses||0)+'</dd></div></dl><button type="button" class="lg-btn" data-lg-fighter="'+esc(wf.id)+'">View profile</button></div></section>'
