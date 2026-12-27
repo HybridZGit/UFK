@@ -935,7 +935,7 @@ $('#ucsRankingsTitleFights')?.addEventListener('click',e=>{
   const button=e.target.closest('[data-title-fighter]');
   if(button?.dataset.titleFighter)openFighterProfile(button.dataset.titleFighter);
 });
-function ucsBeltArt(division){const art=state.settings?.championship_belt_art||{};const key=division==='UCS World'?'world':division==='UCS International'?'international':division==='UCS EU Division'?'eu':division==='UCS SIM World'?'sim_world':division.toLowerCase().replace(/^ucs\s*/,'').replace(/[^a-z0-9]+/g,'_');const url=art[key];return safeHttps(url)?url:null;}
+function ucsBeltArt(division){const art=state.settings?.championship_belt_art||{};const key=division==='UCS World'?'world':division==='UCS International'?'international':/^UCS EU DIVISION$/i.test(division)?'eu':division==='UCS SIM World'?'sim_world':division.toLowerCase().replace(/^ucs\s*/,'').replace(/[^a-z0-9]+/g,'_');const url=art[key];return safeHttps(url)?url:null;}
 function renderRankingChampion(){
   const c=state.champions.find(x=>x.division===state.rankingDivision&&x.fighter_id);
   const offlineChampion=state.rankingDivision==='UCS Offline'?fighterById(String(state.settings?.ucs_offline_champion||'')):null;

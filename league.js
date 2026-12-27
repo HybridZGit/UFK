@@ -170,6 +170,53 @@
   const h='<section class="lg-face" aria-label="'+esc(A.name+' versus '+B.name)+'"><div class="lg-face-stage">'+side(m.a,A,'a')+side(m.b,B,'b')+'<i class="lg-face-cut" aria-hidden="true"></i>'+(art?'<img class="lg-face-belt" src="'+esc(art)+'" alt="'+esc(x.b.belt)+' belt">':'')+tag(A,'a')+tag(B,'b')+'</div><div class="lg-face-bar"><h2>'+esc(m.vow?m.vow.head:title(x.b.belt)+' title on the line')+'</h2><p>'+esc(longDay(x.b.bout_date))+' <span data-lg-short="'+esc(x.b.bout_date)+'"></span></p><button type="button" class="lg-btn" data-lg-compare="'+esc(A.id)+'" data-lg-with="'+esc(B.id)+'">Head to head</button></div></section>';
   if(faceoff._h!==h){faceoff._h=h;faceoff.innerHTML=h;tick();}
  }
+ /* rankings: top three as big cards, the rest as a clean list, people without a result kept apart */
+ const board=el('<div id="lgRanks"></div>');document.querySelector('#rankings .rank-table-wrap')?.before(board);
+ const contenders=div=>{const plat=['UCS PS5','UCS PC','UCS XBOX'].includes(div)?div.slice(4):null,champs=new Set((state.champions||[]).filter(c=>c.fighter_id&&c.division===div).map(c=>String(c.fighter_id)));
+  const l=(state.fighters||[]).filter(f=>!champs.has(String(f.id))&&(div!=='UCS SIM World'||f.sim_division===true)&&(!plat||(f.platform||'').toUpperCase()===plat)&&ucsEligibleForDivision(f,div));
+  if(div==='UCS OPEN')l.sort((a,b)=>ucsOpenStats(b.id).w-ucsOpenStats(a.id).w||ucsOpenStats(a.id).l-ucsOpenStats(b.id).l||String(a.name).localeCompare(String(b.name)));
+  const r=f=>div==='UCS OPEN'?ucsOpenStats(f.id).record.split(' ')[0]:rec(f),fought=f=>r(f).split('-').some(n=>Number(n)>0);
+  return {r,ranked:l.filter(fought),waiting:l.filter(f=>!fought(f))};};
+ const worldRank=f=>{const i=contenders((state.champions||[]).find(c=>/^ucs world$/i.test(c.division))?.division||'UCS World').ranked.findIndex(x=>x.id===f.id);return i<0?null:i+1;};
+ const PARTS=[['resume','Resume'],['momentum','Momentum'],['finishing','Finishing'],['activity','Activity'],['big_fight','Big fight']];
+ let openAll='';
+ function drawRanks(){
+  document.querySelectorAll('#rankingTabs button').forEach(b=>{const t=title(b.dataset.div);if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',b.classList.contains('active'));});
+  if(!(state.fighters||[]).length)return;
+  const div=state.rankingDivision,open=div==='UCS OPEN',{r,ranked,waiting}=contenders(div),term=(document.getElementById('fighterSearch')?.value||'').trim().toLowerCase(),hit=f=>!term||f.name.toLowerCase().includes(term);
+  const form={};if(!open)for(const x of fights()){if(x.n)continue;(form[x.w]??=[]).push('W');(form[x.l]??=[]).push('L');}
+  const last=f=>'<span class="lr-form" aria-label="Last five">'+(form[f.id]||[]).slice(0,5).reverse().map(k=>'<b class="'+k+'">'+k+'</b>').join('')+'</span>';
+  const score=f=>open?ucsOpenStats(f.id).w+(ucsOpenStats(f.id).w===1?' win':' wins'):Number(f.score||0).toFixed(1);
+  const shot=f=>ucsFlagHtml(f.region);
+  const note=f=>{const b=(state.scheduledBouts||[]).find(b=>b.status==='scheduled'&&(b.fighter_a_id===f.id||b.fighter_b_id===f.id)&&b.bout_date&&local(b.bout_date)>=today());if(b){const o=fighterById(b.fighter_a_id===f.id?b.fighter_b_id:b.fighter_a_id);return '<em class="lr-next">'+(b.belt===div?'Title fight':'Fights '+esc(o?.name||'TBA'))+' '+esc(day(b.bout_date))+'</em>';}
+   const c=(state.champions||[]).filter(c=>c.fighter_id===f.id&&c.division!==div).map(c=>title(c.division));return c.length?'<em class="lr-belt">'+esc(c.join(' and '))+' champion</em>':'';};
+  const portrait=f=>{const c=(state.champions||[]).find(c=>c.fighter_id===f.id&&safeHttps(c.showcase_image_url));return c?'<img class="lr-cut" src="'+esc(c.showcase_image_url)+'" alt="" loading="lazy">':pic(f);};
+  const meter=(f,k,t)=>{const v=Number(f[k]||0);return '<span class="lr-m"><small>'+t+'</small><b>'+v.toFixed(1)+'</b><i><u style="width:'+Math.min(100,v*10)+'%"></u></i></span>';};
+  const short=x=>x.replace(/-0$/,'');
+  const card=(f,n)=>'<li class="lr-card" data-lg-fighter="'+esc(f.id)+'"><div class="lr-shot">'+portrait(f)+'<span class="lr-n"><span class="lg-sr">Number </span>'+n+'</span></div><div class="lr-info"><h3>'+shot(f)+name(f.id)+'</h3><p class="lr-sub"><span>'+esc(f.platform||'')+'</span>'+note(f)+'</p><div class="lr-big"><span><small>Record</small><b>'+esc(short(r(f)))+'</b></span><span><small>'+(open?'Open':'Rating')+'</small><b>'+score(f)+'</b></span>'+(open?'':'<span><small>Last 5</small>'+last(f)+'</span>')+'</div>'+(open?'':'<div class="lr-bars">'+PARTS.map(p=>meter(f,...p)).join('')+'</div>')+'</div></li>';
+  const row=(f,n)=>'<li class="lr-row" data-lg-fighter="'+esc(f.id)+'"><span class="lr-pos">'+n+'</span><span class="lr-pic">'+pic(f)+'</span><span class="lr-who"><strong>'+shot(f)+name(f.id)+'</strong><span class="lr-sub" data-r="'+esc(short(r(f)))+'"><span>'+esc(f.platform||'')+'</span>'+note(f)+'</span></span><span class="lr-rec">'+esc(short(r(f)))+'</span>'+(open?'<span></span>'.repeat(6):last(f)+PARTS.map(p=>meter(f,...p)).join(''))+'<strong class="lr-score">'+score(f)+'</strong></li>';
+  const all=ranked.map((f,i)=>[f,i+1]).filter(([f])=>hit(f)),top=term?[]:all.slice(0,3),rest=term?all:all.slice(3),full=term||openAll===div||rest.length<=15,wait=waiting.filter(hit);
+  const h=(top.length?'<ol class="lr-top">'+top.map(x=>card(...x)).join('')+'</ol>':'')
+   +(rest.length?'<div class="lr-head" aria-hidden="true"><span>Rank</span><span></span><span>Fighter</span><span>Record</span>'+(open?'<span></span>'.repeat(6):'<span>Last 5</span>'+PARTS.map(p=>'<span>'+p[1]+'</span>').join(''))+'<span>'+(open?'Wins':'Rating')+'</span></div><ol class="lr-list">'+(full?rest:rest.slice(0,12)).map(x=>row(...x)).join('')+'</ol>'+(full?'':'<button type="button" class="lg-btn lr-more" data-lr-all>Show all '+ranked.length+' ranked fighters</button>'):'')
+   +(!all.length&&!wait.length?'<p class="lr-none">'+(term?'No fighter called “'+esc(term)+'” in this division.':'Nobody is in this division yet.')+'</p>':'')
+   +(wait.length?'<section class="lr-wait"><h3>Waiting on a first result</h3><ul>'+wait.map(f=>'<li>'+pic(f)+name(f.id)+'</li>').join('')+'</ul></section>':'');
+  if(board._h!==h){board._h=h;board.innerHTML=h;}
+ }
+ board.addEventListener('click',e=>{if(e.target.closest('[data-lr-all]')){openAll=state.rankingDivision;const n=board.querySelectorAll('.lr-row').length;drawRanks();board.querySelectorAll('.lr-row')[n]?.querySelector('button').focus({preventScroll:true});}});
+ const baseRanks=window.renderRanks;if(typeof baseRanks==='function')window.renderRanks=function(){const x=baseRanks.apply(this,arguments);try{drawRanks();}catch(e){console.error('Rankings:',e);board.innerHTML='';board._h='';}return x;};
+ /* champions: big cutouts with their belts, vacant belts on one line */
+ const wall=el('<section id="lgChamps" aria-label="Champions"></section>'),oldWall=document.getElementById('ucsChampionShowcase');oldWall?.before(wall);
+ function drawChamps(){
+  if(!(state.fighters||[]).length)return;
+  const divs=['UCS World','UCS International',...ucsDivisions().filter(d=>!['UCS World','UCS International'].includes(d))],off=fighterById(String(state.settings?.ucs_offline_champion||''));
+  const held=[],gone=[];for(const d of divs){const c=(state.champions||[]).find(c=>c.division===d&&c.fighter_id),f=c&&fighterById(c.fighter_id);if(f)held.push({d:title(d),f,img:[c.showcase_image_url,f.avatar_url].find(safeHttps),cut:safeHttps(c.showcase_image_url),belt:ucsBeltArt(d)});else gone.push(title(d));}
+  if(off){const o=state.settings?.ucs_offline_champion_image;held.push({d:'Offline',f:off,img:[o,off.avatar_url].find(safeHttps),cut:safeHttps(o),belt:null});}else gone.push('Offline');
+  const list=gone.length>1?gone.slice(0,-1).join(', ')+' and '+gone[gone.length-1]:gone[0];
+  const h=(held.length?'<ul class="lc-row">'+held.map(x=>'<li class="lc'+(x.cut?'':' lc-flat')+'" data-lg-fighter="'+esc(x.f.id)+'"><div class="lc-pic">'+(x.img?'<img class="lc-man" src="'+esc(x.img)+'" alt="'+esc(x.f.name)+'" loading="lazy">':'')+'</div>'+(x.belt?'<img class="lc-belt" src="'+esc(x.belt)+'" alt="'+esc(x.d)+' belt" loading="lazy">':'')+'<div class="lc-txt"><p>'+esc(x.d)+' champion</p><h3>'+name(x.f.id)+'</h3><strong>'+esc(rec(x.f).replace(/-0$/,''))+'</strong></div></li>').join('')+'</ul>':'')
+   +(gone.length?'<p class="lc-vacant"><strong>Up for grabs</strong> The '+esc(list)+' '+(gone.length>1?'titles have':'title has')+' no champion.</p>':'');
+  if(wall._h!==h){wall._h=h;wall.innerHTML=h;}
+ }
+ const baseWall=window.renderChampionShowcase;if(typeof baseWall==='function')window.renderChampionShowcase=function(){const x=baseWall.apply(this,arguments);try{drawChamps();}catch(e){console.error('Champions:',e);wall.innerHTML='';wall._h='';}return x;};
  /* fighter profile: same live elements, new layout */
  const profile=(()=>{
   const panel=document.querySelector('#fighterModal .fighter-profile-panel'),$i=id=>document.getElementById(id);if(!panel||!$i('profileName'))return null;
@@ -193,7 +240,7 @@
   const cnt=$i('ucsFollowCount');new MutationObserver(()=>{const t=cnt.textContent.replace(/ followers?$/,'').replace('Loading followers…','–');if(t!==cnt.textContent)cnt.textContent=t;}).observe(cnt,{childList:true});
   const fol=$i('ucsFollowFighter');new MutationObserver(()=>{const t=/FOLLOWED/.test(fol.textContent)?'Following':/◎ FOLLOW/.test(fol.textContent)?'Follow':fol.textContent;if(t!==fol.textContent)fol.textContent=t;}).observe(fol,{childList:true});
   return id=>{
-   const f=fighterById(id);if(!f)return;const mine=(state.champions||[]).filter(c=>c.fighter_id===f.id),offChamp=String(state.settings?.ucs_offline_champion||'')===String(f.id),rank=currentRank(f);
+   const f=fighterById(id);if(!f)return;const mine=(state.champions||[]).filter(c=>c.fighter_id===f.id),offChamp=String(state.settings?.ucs_offline_champion||'')===String(f.id),rank=worldRank(f);
    q('.lp-line').textContent=mine.length||offChamp?[...mine.map(c=>title(c.division)),...(offChamp?['Offline']:[])].join(' and ')+' champion':rank?'Ranked number '+rank:'Unranked';q('.lp-line').classList.toggle('lp-gold',!!(mine.length||offChamp));
    $i('profileRank').textContent=mine.length?'Champ':rank?'#'+rank:'–';
    const shot=[...mine.map(c=>c.showcase_image_url),f.avatar_url].find(safeHttps);q('.lp-photo').innerHTML=shot?'<img src="'+esc(shot)+'" alt="'+esc(f.name)+'">':'<span>'+esc((f.name||'?')[0].toUpperCase())+'</span>';
@@ -286,7 +333,7 @@
   if(!home.querySelector(':scope>.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-rest"></div>';
   const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv);}
   home.lastElementChild.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
-  drawFaceoff();tick();if(seen)document.querySelectorAll('.lg-mega-sides').forEach(n=>seen.observe(n));
+  drawFaceoff();drawRanks();drawChamps();tick();if(seen)document.querySelectorAll('.lg-mega-sides').forEach(n=>seen.observe(n));
  }
  let queued=0;const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{draw();openLinked();if(compare.open)drawCompare();}catch(e){console.error('League layout:',e);}});};
  for(const fn of ['renderAll','renderHome']){const base=window[fn];if(typeof base==='function')window[fn]=function(){const r=base.apply(this,arguments);soon();return r;};}
