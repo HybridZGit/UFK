@@ -24,7 +24,7 @@
  document.addEventListener('click',e=>{
   const m=bar.querySelector('.lg-more');if(m.open&&!m.contains(e.target))m.open=false;
   const g=e.target.closest('[data-lg-go]');if(g){e.preventDefault();go(g.dataset.lgGo);return;}
-  const cmp=e.target.closest('[data-lg-compare]');if(cmp){m.open=false;search.close();openCompare(cmp.dataset.lgCompare);return;}
+  const cmp=e.target.closest('[data-lg-compare]');if(cmp){m.open=false;search.close();openCompare(cmp.dataset.lgCompare,cmp.dataset.lgWith);return;}
   const f=e.target.closest('[data-lg-fighter]');if(f){search.close();compare.close();openFighterProfile(f.dataset.lgFighter);}
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape')bar.querySelector('.lg-more').open=false;});
@@ -99,6 +99,44 @@
  let linked=new URLSearchParams(location.search).get('vs');
  const openLinked=()=>{if(!linked||!(state.fighters||[]).length)return;const [x,y]=linked.split('~').map(n=>state.fighters.find(f=>f.name.toLowerCase()===String(n||'').toLowerCase()));linked=null;if(x&&y)openCompare(x.id,y.id);};
 
+ /* ---- big fight takeover: the next booked main event that has a poster ---- */
+ const eventsTop=el('<div id="lgEvent"></div>');document.getElementById('events').prepend(eventsTop);
+ const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());};
+ const local=d=>{const [y,m,x]=String(d).slice(0,10).split('-').map(Number);return new Date(y,m-1,x);};
+ const longDay=d=>local(d).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+ function bigFight(){
+  const bouts=(state.scheduledBouts||[]).filter(b=>b.status==='scheduled'&&!b.is_co_main&&b.bout_date&&local(b.bout_date)>=today()&&fighterById(b.fighter_a_id)&&fighterById(b.fighter_b_id)).sort((a,b)=>a.bout_date.localeCompare(b.bout_date));
+  for(const b of bouts){
+   const na=fighterById(b.fighter_a_id).name.toLowerCase(),nb=fighterById(b.fighter_b_id).name.toLowerCase();
+   const ev=(state.events||[]).find(e=>e.id===b.event_id)||(state.events||[]).find(e=>String(e.event_date).slice(0,10)===b.bout_date&&e.name.toLowerCase().includes(na)&&e.name.toLowerCase().includes(nb));
+   const poster=[b.poster_url,ev?.poster_url].find(safeHttps);if(poster)return {b,ev,poster};
+  }
+  return null;
+ }
+ function story(a,b,all,belt){
+  const real=all.filter(x=>!x.n&&!/walkover|forfeit/i.test(x.m)),last=real.find(x=>x.w===a.f.id||x.l===a.f.id),out=[];
+  const away=last?Math.round((Date.now()-local(last.d))/864e5):0,champ=(state.champions||[]).some(c=>c.fighter_id===a.f.id&&String(c.division).toLowerCase()===String(belt||'').toLowerCase());
+  const since=last?local(last.d).toLocaleDateString(undefined,{day:'numeric',month:'long'}):'';
+  if(away>=30)out.push((champ?'The champion':a.f.name)+' hasn’t fought since '+since+'.');
+  const beatA=[...new Set(real.filter(x=>x.l===a.f.id).map(x=>x.w))].filter(id=>id!==b.f.id),link=beatA.find(id=>real.some(x=>x.w===b.f.id&&x.l===id));
+  if(link)out.push('Waiting for him is '+b.f.name+', who beat '+fighterById(link).name+(beatA.length===1&&a.l===1?', the only fighter ever to beat '+a.f.name+'.':', who has beaten '+a.f.name+'.'));
+  else if(b.w>0&&!b.l)out.push(b.f.name+' has never lost.');
+  return {head:away>=30?a.f.name+' returns':a.f.name+' v '+b.f.name,text:out.join(' ')};
+ }
+ function takeover(all){
+  const x=bigFight();if(!x)return '';
+  let a=stats(x.b.fighter_a_id,all),b=stats(x.b.fighter_b_id,all);
+  const isChamp=s=>(state.champions||[]).some(c=>c.fighter_id===s.f.id&&String(c.division).toLowerCase()===String(x.b.belt||'').toLowerCase());
+  if(isChamp(b)&&!isChamp(a))[a,b]=[b,a];
+  const t=story(a,b,all,x.b.belt),d=String(x.ev?.details||'').trim(),own=d.length>30&&d.toLowerCase()!==String(x.ev?.name||'').toLowerCase()?d:'';
+  const days=Math.round((local(x.b.bout_date)-today())/864e5),run=s=>s.run>0?s.run+' in a row':s.run<0?'Lost last '+-s.run:'None';
+  const row=(k,p,q)=>'<tr><td>'+p+'</td><th scope="row">'+k+'</th><td>'+q+'</td></tr>';
+  return '<section class="lg-big" aria-label="'+esc(a.f.name+' versus '+b.f.name)+'"><div class="lg-big-poster"><img class="lg-big-glow" src="'+esc(x.poster)+'" alt="" aria-hidden="true"><img class="lg-big-img" src="'+esc(x.poster)+'" alt="'+esc(a.f.name+' versus '+b.f.name+' fight poster')+'"></div>'
+   +'<div class="lg-big-body"><div class="lg-big-copy"><h2>'+esc(t.head)+'</h2><p>'+esc(own||t.text)+'</p><div class="lg-big-act"><button type="button" class="lg-btn" data-lg-compare="'+esc(a.f.id)+'" data-lg-with="'+esc(b.f.id)+'">Head to head</button><a href="#watch" data-lg-go="watch">Where to watch</a></div></div>'
+   +'<div class="lg-big-when"><strong>'+(days===0?'Tonight':days===1?'Tomorrow':days+'<span>days</span>')+'</strong><p>'+esc(longDay(x.b.bout_date))+(x.b.belt?'<br>'+esc(title(x.b.belt))+' title on the line':'')+'</p></div>'
+   +'<table class="lg-big-tape"><thead><tr><td>'+name(a.f.id)+'</td><th><span class="lg-sr">Compared on</span></th><td>'+name(b.f.id)+'</td></tr></thead><tbody>'+row('Record',esc(rec(a.f)),esc(rec(b.f)))+row('Knockouts',a.ko,b.ko)+row('Win streak',run(a),run(b))+'</tbody></table></div></section>';
+ }
+
  function draw(){
   if(!(state.fighters||[]).length){home.innerHTML='<p class="lg-empty">Loading the league…</p>';return;}
   const all=fights(),form={};
@@ -121,7 +159,10 @@
   const results='<section class="lg-box"><header><h2>Results</h2><a href="#titles" data-lg-go="titles">Title history</a></header><ul class="lg-list">'+all.slice(0,8).map(x=>'<li><span class="lg-date">'+esc(day(x.d))+'</span><span class="lg-vs">'+name(x.w,x.n?'':'lg-won')+' <small>'+(x.n||'beat')+'</small> '+name(x.l)+'</span><span class="lg-tag">'+esc(x.m)+'</span></li>').join('')+'</ul></section>';
   const news=(state.news||[]).filter(n=>n.is_published!==false).slice(0,4);
   const press=news.length?'<section class="lg-box"><header><h2>News</h2><a href="#news" data-lg-go="news">All news</a></header><ul class="lg-press">'+news.map(n=>'<li><a href="#news" data-lg-go="news">'+esc(n.headline)+'</a><span class="lg-date">'+esc(day(n.published_at))+'</span></li>').join('')+'</ul></section>':'';
-  home.innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
+  const big=takeover(all);home.classList.toggle('lg-has-big',!!big);
+  if(eventsTop.dataset.h!==big){eventsTop.dataset.h=big;eventsTop.innerHTML=big;}
+  const bf=bigFight(),dupe=bf?.ev&&document.querySelector('#ucsEventsGrid [data-open-ucs-event="'+CSS.escape(bf.ev.id)+'"]');document.querySelectorAll('.lg-dupe').forEach(n=>n.classList.remove('lg-dupe'));dupe?.closest('article,.ucs-event-card')?.classList.add('lg-dupe');
+  home.innerHTML=big+'<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
  }
  let queued=0;const soon=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;try{draw();openLinked();if(compare.open)drawCompare();}catch(e){console.error('League layout:',e);}});};
  for(const fn of ['renderAll','renderHome']){const base=window[fn];if(typeof base==='function')window[fn]=function(){const r=base.apply(this,arguments);soon();return r;};}
