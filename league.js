@@ -223,13 +223,22 @@
  }
  const baseWall=window.renderChampionShowcase;if(typeof baseWall==='function')window.renderChampionShowcase=function(){const x=baseWall.apply(this,arguments);try{drawChamps();}catch(e){console.error('Champions:',e);wall.innerHTML='';wall._h='';}return x;};
  /* the closed-doors fight. When the YouTube video is out, put its link in "video" and the button appears */
- const CLOSED={a:'Hymas',b:'LeftHookLarry',belt:'UCS World Championship',city:'Las Vegas',wide:'assets/hymas-vs-larry-wide.webp',tall:'assets/hymas-vs-larry-poster.webp',video:''};
+ const CLOSED={a:'Hymas',b:'LeftHookLarry',belt:'UCS World Championship',city:'Las Vegas',wide:'assets/hymas-vs-larry-wide.webp',clip:'assets/hymas-vs-larry.mp4',clipSmall:'assets/hymas-vs-larry-small.mp4',video:''};
  function closedCard(f){
   const by=n=>(state.fighters||[]).find(x=>x.name.toLowerCase()===n.toLowerCase()),a=by(CLOSED.a),b=by(CLOSED.b);if(!a||!b||f&&f.id!==a.id&&f.id!==b.id)return '';
   const last=fights().find(x=>!x.n&&(x.w===a.id&&x.l===b.id||x.w===b.id&&x.l===a.id)),W=last&&fighterById(last.w),L=last&&fighterById(last.l);
   const story=last?W.name+(/KO/.test(last.m)?' knocked '+L.name+' out':' beat '+L.name)+' last time. Now they run it back with the belt on the line.':'The belt is on the line.';
   const vid=safeHttps(CLOSED.video)?CLOSED.video:'';
-  return '<section class="cd" aria-label="'+esc(a.name+' versus '+b.name)+', behind closed doors"><picture><source media="(max-width:700px)" srcset="'+CLOSED.tall+'"><img src="'+CLOSED.wide+'" alt="'+esc(a.name+' versus '+b.name)+' fight poster" loading="lazy"></picture><div class="cd-copy"><h2>Behind closed doors</h2><div><p class="cd-what">'+esc(CLOSED.belt)+', '+esc(CLOSED.city)+'</p><p>No crowd. No stream. '+esc(story)+'</p></div>'+(vid?'<a class="cd-yt" href="'+esc(vid)+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>':'<p class="cd-yt">Coming soon to YouTube</p>')+'</div></section>';
+  return '<section class="cd" aria-label="'+esc(a.name+' versus '+b.name)+', behind closed doors"><div class="cd-vid"><img src="'+CLOSED.wide+'" alt="'+esc(a.name+' versus '+b.name)+' fight poster"></div><div class="cd-copy"><h2>Behind closed doors</h2><div><p class="cd-what">'+esc(CLOSED.belt)+', '+esc(CLOSED.city)+'</p><p>No crowd. No stream. '+esc(story)+'</p></div>'+(vid?'<a class="cd-yt" href="'+esc(vid)+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>':'<p class="cd-yt">Coming soon to YouTube</p>')+'</div></section>';
+ }
+ /* puts the moving poster over the still one, with its own sound and pause buttons */
+ function closedPlay(root){
+  const box=root?.querySelector('.cd-vid');if(!box||box.querySelector('video'))return;
+  const v=clip(innerWidth<800?CLOSED.clipSmall:CLOSED.clip,9),nav=el('<div class="lg-slide-nav"><button type="button">Turn sound on</button><button type="button"></button></div>'),[snd,hold]=nav.children;
+  v.onplaying=()=>{v.classList.add('on');hold.textContent='Pause';};v.onpause=()=>{hold.textContent='Play';};hold.textContent=halted?'Play':'Pause';v.onerror=()=>{v.remove();nav.remove();};
+  snd.onclick=()=>{v.muted=!v.muted;if(!v.muted){v._held=false;v.currentTime=0;v.play().catch(()=>{});}snd.textContent=v.muted?'Turn sound on':'Turn sound off';};
+  hold.onclick=()=>{v._held=!v.paused;if(v._held)v.pause();else v.play().catch(()=>{});};
+  box.append(v,nav);
  }
  /* the mega fight inside a fighter's profile */
  function megaCard(f){
@@ -270,7 +279,7 @@
    const shot=[...mine.map(c=>c.showcase_image_url),f.avatar_url].find(safeHttps);q('.lp-photo').innerHTML=shot?'<img src="'+esc(shot)+'" alt="'+esc(f.name)+'">':'<span>'+esc((f.name||'?')[0].toUpperCase())+'</span>';
    const ban=safeHttps(f.banner_url)?f.banner_url:'';q('.lp-bg').style.backgroundImage=ban?'url("'+ban.replace(/["\\]/g,encodeURIComponent)+'")':'';
    const art=mine.map(c=>ucsBeltArt(c.division)).find(Boolean),belt=q('.lp-belt');belt.hidden=!art;if(art){belt.src=art;belt.alt=mine[0].division+' belt';}
-   const mg=megaCard(f);q('.lp-mega').innerHTML=mg+closedCard(f);q('.lp-next').hidden=!!mg&&(state.scheduledBouts||[]).filter(b=>b.status==='scheduled'&&(b.fighter_a_id===f.id||b.fighter_b_id===f.id)).length<2;if(mg)tick();
+   const mg=megaCard(f);q('.lp-mega').innerHTML=mg+closedCard(f);closedPlay(q('.lp-mega'));q('.lp-next').hidden=!!mg&&(state.scheduledBouts||[]).filter(b=>b.status==='scheduled'&&(b.fighter_a_id===f.id||b.fighter_b_id===f.id)).length<2;if(mg)tick();
    cmp.dataset.lgCompare=f.id;const own=$i('profileBio');own.hidden=!f.fighter_bio?.trim();
    const soc=$i('ucsProfileSocialLinks');soc.classList.add('lp-soc');panel.scrollTop=0;
   };
@@ -293,7 +302,7 @@
  let trailerPlayed=false;
  /* clips always play; anyone who wants them to stop can press Pause, and that is remembered */
  let halted=false;try{halted=localStorage.getItem('ucsClips')==='off';}catch(_){}
- const run=v=>{if(!halted)v.play().catch(()=>{});};
+ const run=v=>{if(!halted&&!v._held)v.play().catch(()=>{});};
  const moving=new Set(),onscreen=v=>{const r=v.getBoundingClientRect();return v.isConnected&&r.width&&r.bottom>-120&&r.top<innerHeight+120;};
  const kick=()=>{for(const v of moving){if(!v.isConnected){moving.delete(v);continue;}if(v.paused&&!halted&&onscreen(v))run(v);}};
  for(const e of['pointerdown','touchend','scroll','keydown'])addEventListener(e,kick,{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick();});setInterval(kick,3000);
@@ -379,7 +388,7 @@
   /* the big fight is only rebuilt when it changes, so live updates never restart the trailer */
   if(!home.querySelector('.lg-rest'))home.innerHTML='<div class="lg-bigwrap"></div><div class="lg-closed"></div><div class="lg-stripslot"></div><div class="lg-split"><div class="lg-rest"></div><aside class="lg-side"></aside></div>';
   drawClips(bf?.ev&&MEGA[bf.ev.id]);
-  const cd=closedCard();for(const n of[home.querySelector(':scope>.lg-closed'),eventsClosed])if(n&&n._h!==cd){n._h=cd;n.innerHTML=cd;}
+  const cd=closedCard();for(const n of[home.querySelector(':scope>.lg-closed'),eventsClosed])if(n&&n._h!==cd){n._h=cd;n.innerHTML=cd;closedPlay(n);}
   const wrap=home.firstElementChild;if(wrap._h!==big){wrap._h=big;wrap.innerHTML=big;const mv=bf?.ev&&MEGA[bf.ev.id]?.trailer;if(mv)addTrailer(wrap.querySelector('.lg-big-poster'),mv,MEGA[bf.ev.id]);}
   home.querySelector('.lg-rest').innerHTML='<div class="lg-top">'+lead+table+'</div>'+belts+leaders(all)+'<div class="lg-cols">'+results+'<div class="lg-stack">'+next+press+'</div></div>';
   if(!draw.placed&&bf?.ev&&MEGA[bf.ev.id]?.city){draw.placed=true;try{renderEvents();}catch(_){}}
