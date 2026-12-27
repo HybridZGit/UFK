@@ -223,13 +223,12 @@
  }
  const baseWall=window.renderChampionShowcase;if(typeof baseWall==='function')window.renderChampionShowcase=function(){const x=baseWall.apply(this,arguments);try{drawChamps();}catch(e){console.error('Champions:',e);wall.innerHTML='';wall._h='';}return x;};
  /* the closed-doors fight. When the YouTube video is out, put its link in "video" and the button appears */
- const CLOSED={a:'Hymas',b:'LeftHookLarry',belt:'UCS World Championship',city:'Las Vegas',wide:'assets/hymas-vs-larry-wide.webp',clip:'assets/hymas-vs-larry.mp4',clipSmall:'assets/hymas-vs-larry-small.mp4',video:''};
+ const CLOSED={a:'Hymas',b:'LeftHookLarry',belt:'UCS World Championship',city:'Las Vegas',wide:'assets/hymas-beats-larry.webp',clip:'assets/hymas-beats-larry.mp4',clipSmall:'assets/hymas-beats-larry-small.mp4',sound:false,
+  head:'Still the champion',alt:'Hymas, winner by KO in round 8',done:n=>n+' knocked LeftHookLarry out in round 8, behind closed doors. That’s his first title defence. BBK is next, on Friday.',video:''};
  function closedCard(f){
   const by=n=>(state.fighters||[]).find(x=>x.name.toLowerCase()===n.toLowerCase()),a=by(CLOSED.a),b=by(CLOSED.b);if(!a||!b||f&&f.id!==a.id&&f.id!==b.id)return '';
-  const last=fights().find(x=>!x.n&&(x.w===a.id&&x.l===b.id||x.w===b.id&&x.l===a.id)),W=last&&fighterById(last.w),L=last&&fighterById(last.l);
-  const story=last?W.name+(/KO/.test(last.m)?' knocked '+L.name+' out':' beat '+L.name)+' last time. Now they run it back with the belt on the line.':'The belt is on the line.';
   const vid=safeHttps(CLOSED.video)?CLOSED.video:'';
-  return '<section class="cd" aria-label="'+esc(a.name+' versus '+b.name)+', behind closed doors"><div class="cd-vid"><img src="'+CLOSED.wide+'" alt="'+esc(a.name+' versus '+b.name)+' fight poster"></div><div class="cd-copy"><h2>Behind closed doors</h2><div><p class="cd-what">'+esc(CLOSED.belt)+', '+esc(CLOSED.city)+'</p><p>No crowd. No stream. '+esc(story)+'</p></div>'+(vid?'<a class="cd-yt" href="'+esc(vid)+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>':'<p class="cd-yt">Coming soon to YouTube</p>')+'</div></section>';
+  return '<section class="cd" aria-label="'+esc(a.name+' versus '+b.name)+', behind closed doors"><div class="cd-vid"><img src="'+CLOSED.wide+'" alt="'+esc(CLOSED.alt)+'"></div><div class="cd-copy"><h2>'+esc(CLOSED.head)+'</h2><div><p class="cd-what">'+esc(CLOSED.belt)+', '+esc(CLOSED.city)+'</p><p>'+esc(CLOSED.done(a.name))+'</p></div>'+(vid?'<a class="cd-yt" href="'+esc(vid)+'" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>':'<p class="cd-yt">Full fight coming soon to YouTube</p>')+'</div></section>';
  }
  /* puts the moving poster over the still one, with its own sound and pause buttons */
  function closedPlay(root){
@@ -238,7 +237,7 @@
   v.onplaying=()=>{v.classList.add('on');hold.textContent='Pause';};v.onpause=()=>{hold.textContent='Play';};hold.textContent=halted?'Play':'Pause';v.onerror=()=>{v.remove();nav.remove();};
   snd.onclick=()=>{v.muted=!v.muted;if(!v.muted){v._held=false;v.currentTime=0;v.play().catch(()=>{});}snd.textContent=v.muted?'Turn sound on':'Turn sound off';};
   hold.onclick=()=>{v._held=!v.paused;if(v._held)v.pause();else v.play().catch(()=>{});};
-  box.append(v,nav);
+  if(!CLOSED.sound)snd.remove();box.append(v,nav);
  }
  /* the mega fight inside a fighter's profile */
  function megaCard(f){
