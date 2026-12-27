@@ -277,3 +277,14 @@ html.lg .lg-mega .lg-big-close span{display:block;color:var(--lgred)}
 html.lg .lg-mega-end .lg-big-act{margin-top:32px;flex-wrap:wrap;gap:12px 14px}
 @media(max-width:1100px){html.lg .lg-mega-sides{grid-template-columns:1fr}html.lg .lg-mega-b{border-left:0!important;border-top:1px solid var(--rule)!important}html.lg .lg-mega-face{min-height:460px}html.lg .lg-mega-slab>div{flex-direction:column;align-items:flex-start}html.lg .lg-mega-count{text-align:left}html.lg .lg-mega-clock{justify-content:flex-start}}
 @media(max-width:700px){html.lg .lg-chip{padding:0 12px;font-size:16px}html.lg .lg-mega-slab h2{font-size:17.5vw!important}html.lg .lg-mega-slab>div{gap:16px}html.lg .lg-mega-clock span{min-width:56px}html.lg .lg-mega-open{grid-template-columns:1fr;padding:36px 0}html.lg .lg-mega-rafa{padding-top:40px}html.lg .lg-mega-face{min-height:380px}html.lg .lg-mega-tale{padding:20px 0 28px 16px}html.lg .lg-mega-b .lg-mega-tale{padding:20px 16px 28px 0}html.lg .lg-mega-verdict{font-size:120px}html.lg .lg-mega-tale .lg-name{font-size:34px!important}html.lg .lg-mega .lg-mega-up{font-size:24px!important;margin-top:14px!important}html.lg .lg-mega .lg-mega-how{font-size:21px!important}html.lg .lg-mega .lg-mega-after{font-size:15px!important}html.lg .lg-mega .lg-big-tape :is(td,th){height:64px;font-size:34px!important}html.lg .lg-mega .lg-big-tape th{font-size:14px!important}html.lg .lg-mega .lg-big-tape .lg-name{font-size:30px!important}}
+
+/* mega fight: retirement vow */
+html.lg .lg-mega-vow{width:100vw;margin-left:calc(50% - 50vw);background:#f3f4f6;color:#0b0c0f}
+html.lg .lg-mega-vow>div{width:min(1360px,calc(100% - 32px));margin:auto;padding:64px 0 60px}
+html.lg :is(#lgHome,#lgEvent) .lg-mega .lg-mega-vow h2{font:900 clamp(56px,10vw,172px)/.82 var(--disp)!important;letter-spacing:-.025em!important;color:#0b0c0f!important}
+html.lg .lg-mega .lg-mega-vow-text{margin-top:26px!important;font:700 clamp(26px,3vw,48px)/1.05 var(--disp)!important;color:#c20d22!important;max-width:26em;text-wrap:balance}
+html.lg .lg-mega-vow dl{display:grid;grid-template-columns:1fr 1fr;gap:24px 56px;margin:44px 0 0}
+html.lg .lg-mega-vow dl>div{border-top:4px solid #0b0c0f;padding-top:14px}
+html.lg .lg-mega-vow dt{font:800 clamp(28px,2.6vw,40px)/1 var(--disp);color:#0b0c0f}
+html.lg .lg-mega-vow dd{margin:8px 0 0;font:600 clamp(20px,1.7vw,25px)/1.2 var(--disp);color:#33373f}
+@media(max-width:700px){html.lg .lg-mega-vow>div{padding:42px 0 40px}html.lg .lg-mega-vow dl{grid-template-columns:1fr;margin-top:32px}}
