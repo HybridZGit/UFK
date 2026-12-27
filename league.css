@@ -1,0 +1,138 @@
+/* UCS league layout. Every rule is scoped to html.lg, so removing that class restores the old look. */
+html.lg{--ink:#0f1115;--card:#181b21;--rule:#2b2f38;--txt:#f3f4f6;--dim:#a0a7b4;--lgred:#e5132b;--lggold:#dcb563;--disp:"Barlow Condensed","Arial Narrow",sans-serif}
+html.lg,html.lg body{background:var(--ink)!important;background-image:none!important}
+html.lg body::before,html.lg body::after{display:none!important}
+html.lg .lg-wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+html.lg .lg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.lg :is(.lg-nav,.lg-scores,#lgHome) :is(a,button,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* header */
+html.lg .topbar{position:relative!important;height:64px!important;background:var(--ink)!important;box-shadow:none!important;backdrop-filter:none!important;border-bottom:0!important;justify-content:flex-start!important;padding:0 max(16px,calc((100% - 1240px)/2))!important}
+html.lg .topbar .brand{margin-right:auto!important}
+html.lg .topbar .menu-btn,html.lg .topbar nav#nav{display:none!important}
+html.lg .topbar .ucs-watch-button{box-shadow:none!important;border-radius:4px!important}
+html.lg main{padding-top:0!important}
+html.lg .lg-nav{position:sticky;top:0;z-index:60;background:var(--lgred)}
+html.lg .lg-nav .lg-wrap{display:flex;align-items:stretch}
+html.lg .lg-nav-main{display:flex;overflow-x:auto;scrollbar-width:none;min-width:0}
+html.lg .lg-nav-main::-webkit-scrollbar{display:none}
+html.lg .lg-nav a,html.lg .lg-more summary{display:flex;align-items:center;min-height:46px;padding:0 16px;color:#fff;font:600 18px/1 var(--disp)!important;text-decoration:none;white-space:nowrap;cursor:pointer;list-style:none}
+html.lg .lg-nav-main a:first-child{margin-left:-16px}
+html.lg .lg-more summary::-webkit-details-marker{display:none}
+html.lg .lg-nav :is(a.on,a:hover),html.lg .lg-more:is(.on,[open]) summary,html.lg .lg-more summary:hover{background:#b30d20}
+html.lg .lg-nav-main a.on{box-shadow:inset 0 -3px #fff}
+html.lg .lg-more{position:relative;flex:none}
+html.lg .lg-more>div{position:absolute;right:0;top:100%;min-width:180px;background:#b30d20;box-shadow:0 12px 28px #0009}
+html.lg .lg-more>div a:hover{background:var(--lgred)}
+
+/* results strip */
+html.lg .lg-scores{background:#07080a;border-bottom:1px solid var(--rule)}
+html.lg .lg-scores-row{display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+html.lg .lg-score{flex:0 0 178px;padding:10px 14px 11px;border-right:1px solid var(--rule);display:grid;gap:3px}
+html.lg .lg-score:first-child{border-left:1px solid var(--rule)}
+html.lg .lg-score>span{display:flex;justify-content:space-between;gap:8px;align-items:center}
+html.lg .lg-score-top{font-size:12px;color:var(--dim);margin-bottom:2px}
+html.lg .lg-score b{font:700 16px/1 var(--disp)}
+html.lg .lg-score-l,html.lg .lg-score-l .lg-name{color:var(--dim)}
+html.lg .lg-name{appearance:none;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0;min-height:0!important;min-width:0;color:inherit;font:600 19px/1.2 var(--disp)!important;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none!important}
+html.lg .lg-name:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* home: hide the poster-style blocks the new layout replaces */
+html.lg #home>:is(.hero,.ucs-event-hero,.ticker,.ucs-home-countdown-strip,.ucs-home-champions,.ucs-tott-section,.ucs-marquee-section,.section-space){display:none!important}
+html.lg #ucsStreakPopup{display:none!important}
+html.lg body:not([data-page="fights"]) :is(#ucsContractFights,#ucsDiscordContractsBoard){display:none!important}
+html.lg #lgHome{padding:28px 0 8px;color:var(--txt)}
+html.lg #lgHome h2{font:700 26px/1 var(--disp)!important;margin:0!important;color:var(--txt)!important;letter-spacing:0!important;text-transform:none!important}
+html.lg .lg-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+html.lg .lg-champ{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:520px;overflow:hidden;background:#23262e;border-top:4px solid var(--lggold)}
+html.lg .lg-champ-art{position:absolute;inset:0;display:flex;justify-content:center}
+html.lg .lg-champ-art img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+html.lg .lg-champ-art .lg-champ-logo{object-fit:contain;object-position:50% 22%;padding:12%;opacity:.16;height:70%}
+html.lg .lg-champ-copy{position:relative;padding:110px 24px 24px;background:linear-gradient(transparent,#0b0c0fe6 45%,#0b0c0f)}
+html.lg .lg-champ-copy p{margin:0!important;color:var(--lggold)!important;font:600 20px/1 var(--disp)}
+html.lg .lg-champ h1{margin:4px 0 16px!important;font:800 clamp(56px,7vw,92px)/.86 var(--disp)!important;color:#fff!important;letter-spacing:-.01em!important;text-transform:none!important;overflow-wrap:anywhere}
+html.lg .lg-champ dl{display:flex;gap:28px;margin:0 0 20px}
+html.lg .lg-champ dt{font-size:13px;color:#b9bfca}
+html.lg .lg-champ dd{margin:0;font:700 30px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+html.lg .lg-btn{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border:0;border-radius:4px;background:#fff!important;color:#0f1115!important;font:700 17px/1 var(--disp)!important;text-decoration:none;cursor:pointer;text-transform:none!important}
+html.lg .lg-btn:hover{background:#dfe2e8!important}
+
+html.lg .lg-box{background:var(--card);min-width:0}
+html.lg .lg-box>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--rule)}
+html.lg .lg-box>header a{color:var(--dim);font-size:14px;text-underline-offset:3px;text-decoration:underline}
+html.lg .lg-box>header a:hover{color:#fff}
+html.lg .lg-table table{width:100%;border-collapse:collapse;background:none!important}
+html.lg .lg-table :is(th,td){padding:0 8px;height:44px;border:0!important;border-bottom:1px solid var(--rule)!important;background:none!important;text-align:left;color:var(--txt)}
+html.lg .lg-table th{height:34px;font:500 13px/1 Inter,sans-serif!important;color:var(--dim)!important;text-transform:none!important;letter-spacing:0!important}
+html.lg .lg-table tr:last-child td{border-bottom:0!important}
+html.lg .lg-table :is(th,td):first-child{padding-left:20px;width:46px}
+html.lg .lg-table :is(th,td):last-child{padding-right:20px;text-align:right}
+html.lg .lg-table tbody tr:hover td{background:#20242c!important}
+html.lg .lg-pos,html.lg .lg-num{font:600 19px/1 var(--disp);font-variant-numeric:tabular-nums}
+html.lg .lg-c td{box-shadow:none}html.lg .lg-c .lg-pos{color:var(--lggold)}
+html.lg .lg-rate{font-weight:700}
+html.lg .lg-f{display:flex;align-items:center;gap:10px;min-width:0}
+html.lg .lg-f :is(img,i){flex:none;width:28px;height:28px;border-radius:50%;object-fit:cover;background:#333843;display:grid;place-items:center;font:700 15px/1 var(--disp)}
+html.lg td.lg-form{white-space:nowrap}
+html.lg .lg-form b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:3px;font:700 13px/1 var(--disp);border-radius:2px;color:#fff}
+html.lg .lg-form .W{background:#177a45}html.lg .lg-form .L{background:#4a4f5b}
+
+html.lg .lg-belts{margin:36px 0}
+html.lg .lg-belts ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 24px;margin:14px 0 0;padding:0}
+html.lg .lg-belts li{border-top:3px solid var(--lggold);padding:12px 0;display:grid;gap:9px;min-width:0}
+html.lg .lg-belts li>span:first-child{color:var(--dim);font-size:14px}
+html.lg .lg-belts .lg-name{font-size:24px!important;font-weight:700!important}
+html.lg .lg-belts .lg-vacant{border-color:var(--rule)}
+html.lg .lg-belts em{font:600 24px/28px var(--disp);color:var(--dim)}
+html.lg .lg-cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start;margin-bottom:36px}
+html.lg .lg-stack{display:grid;gap:24px}
+html.lg .lg-list,html.lg .lg-press{list-style:none;margin:0;padding:0 20px}
+html.lg .lg-list li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid var(--rule)}
+html.lg :is(.lg-list,.lg-press) li:last-child{border:0}
+html.lg .lg-date{font-size:13px;color:var(--dim)}
+html.lg .lg-vs{display:flex;align-items:baseline;gap:7px;min-width:0;color:var(--dim)}
+html.lg .lg-vs small{font-size:13px;flex:none}
+html.lg .lg-vs .lg-won,html.lg .lg-stack .lg-vs .lg-name{color:#fff}
+html.lg .lg-tag{font:600 17px/1 var(--disp);color:var(--txt)}
+html.lg .lg-press li{padding:13px 0;border-bottom:1px solid var(--rule);display:grid;gap:4px}
+html.lg .lg-press a{color:#fff;text-decoration:none;font-weight:600;line-height:1.35}html.lg .lg-press a:hover{text-decoration:underline}
+html.lg .lg-none{padding:22px 20px 24px}html.lg .lg-none p{margin:0 0 14px!important;color:var(--dim)}
+html.lg .lg-empty{padding:80px 0;color:var(--dim)}
+
+/* calmer shared styling on the other pages */
+html.lg .page.section-space{padding-top:32px!important}
+html.lg main :is(.panel,.admin-card,.data-empty){border-radius:4px!important;box-shadow:none!important;background-image:none!important}
+html.lg .page>.section-kicker,html.lg .page .page-head .section-kicker{display:none!important}
+
+@media(max-width:900px){
+ html.lg .lg-top,html.lg .lg-cols{grid-template-columns:minmax(0,1fr)}
+ html.lg .lg-champ{min-height:440px}
+}
+@media(max-width:560px){
+ html.lg .topbar{height:58px!important}
+ html.lg .topbar .ucs-watch-button{display:none!important}
+ html.lg .lg-nav a,html.lg .lg-more summary{padding:0 13px}
+ html.lg .lg-score{flex-basis:158px}
+ html.lg .lg-table :is(th,td).lg-form{display:none}
+ html.lg .lg-table :is(th,td):first-child{padding-left:16px;width:38px}html.lg .lg-table :is(th,td):last-child{padding-right:16px}
+ html.lg .lg-belts ul{grid-template-columns:1fr 1fr}
+ html.lg .lg-list li{grid-template-columns:50px minmax(0,1fr) auto}
+ html.lg .lg-list,html.lg .lg-press{padding:0 16px}html.lg .lg-box>header{padding:16px}
+}
+html.lg #home>section.ucs-sponsor-banner.lg-broken{display:none!important}
+html.lg .page:not(#home){width:min(1240px,100% - 32px)!important;max-width:none!important;margin-inline:auto!important;padding-inline:0!important;background:none!important}
+html.lg .page:not(#home)::before,html.lg .page:not(#home)::after{display:none!important}
+html.lg .page:not(#home,#admin,#bout) h2{font:700 clamp(30px,4vw,42px)/1 var(--disp)!important;letter-spacing:0!important;text-shadow:none!important}
+html.lg .page:not(#home) h2 em{color:inherit!important;font-style:normal!important}
+html.lg #rankings .section-kicker,html.lg .ucs-champions-heading>span,html.lg .ucs-champions-heading::before,html.lg .ucs-champions-heading::after{display:none!important}
+html.lg #rankings{display:none}html.lg #rankings.active{display:flex!important;flex-direction:column}
+html.lg #rankings>.ucs-champion-showcase{margin-top:16px!important}
+@media(max-width:560px){html.lg .lg-list .lg-vs{flex-wrap:wrap;row-gap:0;padding:6px 0}}
+html.lg #rankings.active>*{order:1}
+html.lg #rankings.active>.ranking-sponsor-bg{display:none!important}
+html.lg #rankings.active>.ranking-head{order:0;margin-top:0!important;padding-top:0!important;border:0!important;margin-bottom:12px!important}
+html.lg #rankings.active>:is(.ucs-champions-heading,.ucs-champion-showcase){order:2}
+html.lg #rankings.active>#ucsOfflineStandings{order:3;border-radius:0!important;border:0!important;background:var(--card)!important}
+html.lg #rankings.active>.ucs-earners-section{order:4}
+html.lg #rankings .ucs-champions-heading{border:0!important;text-align:left!important;justify-content:flex-start!important;margin:32px 0 0!important;padding:0!important;min-height:0!important}
+html.lg #rankings .ucs-champion-showcase .ucs-champ-showcase-card{animation:none!important;transform:none!important}
