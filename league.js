@@ -132,7 +132,7 @@
   gone:'RAFA has since left the league for personal reasons. That leaves these two.',
   zero:'Someone’s 0 has got to go...',
   belt:'The biggest belt in UCS',
-  vow:{head:'Hymas vows to retire if he loses',text:'He’ll hang up the gloves, call it quits, and give you all what you want.',ends:[['If Hymas wins','He keeps the belt, and you have to live with it.'],['If BBK wins','New UCS World champion. Hymas is gone for good.']]}}};
+  vow:{head:'Loser has to retire. Forever.',text:'One of them hangs up the gloves for good. No rematch. No comeback.',ends:[['If Hymas wins','He keeps the belt, and you have to live with it. BBK is gone forever.'],['If BBK wins','New UCS World champion. Hymas is gone forever, and you all get what you want.']]}}};
  const until=d=>{const s=Math.max(0,Math.floor((local(d)-Date.now())/1000)),p=n=>String(n).padStart(2,'0');return [Math.floor(s/86400),p(Math.floor(s/3600)%24),p(Math.floor(s/60)%60),p(s%60)];};
  const fightDay=d=>local(d)<=Date.now();
  function tick(){
